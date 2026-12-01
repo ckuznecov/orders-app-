@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Учет заказов</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg: var(--tg-theme-bg-color, #ffffff);
+      --sec-bg: var(--tg-theme-secondary-bg-color, #f2f3f5);
+      --card-bg: var(--tg-theme-section-bg-color, var(--tg-theme-bg-color, #ffffff));
+      --text: var(--tg-theme-text-color, #111111);
+      --hint: var(--tg-theme-hint-color, #707579);
+      --btn: var(--tg-theme-button-color, #2481cc);
+      --btn-text: var(--tg-theme-button-text-color, #ffffff);
+      --danger: #e53935;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      padding: 0 0 92px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background: var(--sec-bg);
+      color: var(--text);
+      font-size: 15px;
+      line-height: 1.4;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--bg);
+      padding: 10px 14px 8px;
+      border-bottom: 1px solid rgba(128,128,128,0.14);
+    }
+
+    .topbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .tabs {
+      display: flex;
+      background: var(--sec-bg);
+      border-radius: 10px;
+      padding: 3px;
+      flex: 1;
+    }
+
+    .tab-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--hint);
+      font-weight: 600;
+      font-size: 14px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .tab-btn.active {
+      background: var(--bg);
+      color: var(--text);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+
+    .icon-btn {
+      border: none;
+      background: var(--sec-bg);
+      color: var(--text);
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      font-size: 17px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(128,128,128,0.2);
+      background: var(--sec-bg);
+      color: var(--text);
+      font-size: 15px;
+      outline: none;
+      margin-bottom: 8px;
+    }
+
+    .filters {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .filters::-webkit-scrollbar { display: none; }
+
+    .chip {
+      border: none;
+      background: var(--sec-bg);
+      color: var(--text);
+      padding: 6px 11px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: var(--btn);
+      color: var(--btn-text);
+    }
+
+    .container { padding: 12px 14px; }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      padding: 13px 14px;
+      margin-bottom: 10px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+    .card:active { transform: scale(0.985); }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .card-client { font-weight: 700; font-size: 16px; }
+    .card-num { color: var(--hint); font-weight: 500; font-size: 13px; margin-right: 4px; }
+    .card-price { font-weight: 700; font-size: 16px; white-space: nowrap; }
+    .card-order { color: var(--text); opacity: 0.88; font-size: 14px; margin-bottom: 10px; word-break: break-word; }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .badge {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .st-new  { background: rgba(255, 193, 7, 0.22); color: #b28200; }
+    .st-work { background: rgba(33, 150, 243, 0.18); color: #1976d2; }
+    .st-sent { background: rgba(255, 152, 0, 0.20); color: #d86d00; }
+    .st-done { background: rgba(76, 175, 80, 0.20); color: #2e7d32; }
+
+    .pay-no   { background: rgba(244, 67, 54, 0.16); color: #d32f2f; }
+    .pay-pre  { background: rgba(255, 193, 7, 0.22); color: #b28200; }
+    .pay-ok   { background: rgba(76, 175, 80, 0.20); color: #2e7d32; }
+
+    .dl-norm  { background: var(--sec-bg); color: var(--hint); }
+    .dl-soon  { background: rgba(255, 152, 0, 0.22); color: #d86d00; }
+    .dl-over  { background: rgba(244, 67, 54, 0.20); color: #d32f2f; }
+
+    .fab {
+      position: fixed;
+      right: 16px;
+      bottom: 20px;
+      z-index: 30;
+      border: none;
+      background: var(--btn);
+      color: var(--btn-text);
+      padding: 13px 20px;
+      border-radius: 28px;
+      font-size: 15px;
+      font-weight: 700;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.22);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .stat-box {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .stat-box.wide { grid-column: span 2; }
+    .stat-label { font-size: 12px; color: var(--hint); margin-bottom: 4px; }
+    .stat-val { font-size: 21px; font-weight: 800; }
+    .stat-sub { font-size: 12px; color: var(--hint); margin-top: 2px; }
+
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 9px 0;
+      border-bottom: 1px solid rgba(128,128,128,0.12);
+      font-size: 14px;
+    }
+    .stat-row:last-child { border-bottom: none; }
+
+    .empty {
+      text-align: center;
+      padding: 46px 20px;
+      color: var(--hint);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.48);
+      z-index: 50;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--bg);
+      width: 100%;
+      max-width: 520px;
+      max-height: 92vh;
+      overflow-y: auto;
+      border-radius: 20px 20px 0 0;
+      padding: 16px 16px 24px;
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .modal-title { font-size: 18px; font-weight: 700; }
+
+    .field { margin-bottom: 12px; }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--hint);
+      margin-bottom: 5px;
+    }
+    .field input, .field textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(128,128,128,0.24);
+      background: var(--sec-bg);
+      color: var(--text);
+      font-size: 15px;
+      font-family: inherit;
+      outline: none;
+    }
+    .field textarea { min-height: 68px; resize: vertical; }
+
+    .pill-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .pill-group.cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+
+    .pill {
+      border: 1px solid rgba(128,128,128,0.22);
+      background: var(--sec-bg);
+      color: var(--text);
+      padding: 9px 6px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+    }
+    .pill.selected {
+      border-color: var(--btn);
+      background: var(--btn);
+      color: var(--btn-text);
+    }
+
+    .btn-primary {
+      width: 100%;
+      border: none;
+      background: var(--btn);
+      color: var(--btn-text);
+      padding: 13px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+    .btn-primary:disabled { opacity: 0.55; }
+
+    .btn-danger {
+      width: 100%;
+      border: none;
+      background: rgba(229, 57, 53, 0.14);
+      color: var(--danger);
+      padding: 11px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 84px;
+      transform: translateX(-50%);
+      background: rgba(25,25,25,0.92);
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 500;
+      z-index: 80;
+      display: none;
+      max-width: 90%;
+      text-align: center;
+    }
+
+    .banner-err {
+      background: rgba(244, 67, 54, 0.14);
+      color: var(--danger);
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 14px;
+      margin-bottom: 12px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-row">
+    <div class="tabs">
+      <button class="tab-btn active" id="tabOrders" onclick="switchTab('orders')">📋 Заказы</button>
+      <button class="tab-btn" id="tabStats" onclick="switchTab('stats')">📊 Статистика</button>
+    </div>
+    <button class="icon-btn" id="refreshBtn" onclick="loadOrders()" title="Обновить">🔄</button>
+  </div>
+  <div id="ordersControls">
+    <input type="search" id="searchInput" class="search-input" placeholder="🔍 Поиск по клиенту или заказу..." oninput="renderOrders()">
+    <div class="filters" id="filterBar">
+      <button class="chip active" data-filter="active" onclick="setFilter('active')">Активные</button>
+      <button class="chip" data-filter="urgent" onclick="setFilter('urgent')">⏳ Срочные</button>
+      <button class="chip" data-filter="unpaid" onclick="setFilter('unpaid')">❌ Долги</button>
+      <button class="chip" data-filter="done" onclick="setFilter('done')">🟢 Доставлены</button>
+      <button class="chip" data-filter="all" onclick="setFilter('all')">Все</button>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <div id="errorBox" class="banner-err" style="display:none;"></div>
+  <div id="ordersView"></div>
+  <div id="statsView" style="display:none;"></div>
+</div>
+
+<button class="fab" onclick="openModal(null)">＋ Новый заказ</button>
+
+<div class="modal-backdrop" id="modalBackdrop" onclick="if(event.target===this) closeModal()">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title" id="modalTitle">Новый заказ</div>
+      <button class="icon-btn" onclick="closeModal()">✕</button>
+    </div>
+
+    <div class="field">
+      <label>Имя клиента</label>
+      <input type="text" id="fClient" placeholder="Например: Анна Смирнова">
+    </div>
+
+    <div class="field">
+      <label>Что в заказе</label>
+      <textarea id="fOrder" placeholder="Описание заказа..."></textarea>
+    </div>
+
+    <div class="field">
+      <label>Стоимость</label>
+      <input type="number" inputmode="decimal" id="fPrice" placeholder="3500">
+    </div>
+
+    <div class="field">
+      <label>Срок сдачи (необязательно)</label>
+      <input type="date" id="fDeadline">
+    </div>
+
+    <div class="field">
+      <label>Статус заказа</label>
+      <div class="pill-group" id="statusPills">
+        <button type="button" class="pill" data-val="Принят" onclick="pickStatus('Принят')">🟡 Принят</button>
+        <button type="button" class="pill" data-val="В работе" onclick="pickStatus('В работе')">🔵 В работе</button>
+        <button type="button" class="pill" data-val="Отправлен" onclick="pickStatus('Отправлен')">🟠 Отправлен</button>
+        <button type="button" class="pill" data-val="Доставлен" onclick="pickStatus('Доставлен')">🟢 Доставлен</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Оплата</label>
+      <div class="pill-group cols-3" id="payPills">
+        <button type="button" class="pill" data-val="Не оплачен" onclick="pickPay('Не оплачен')">❌ Нет</button>
+        <button type="button" class="pill" data-val="Предоплата" onclick="pickPay('Предоплата')">🌗 Предопл.</button>
+        <button type="button" class="pill" data-val="Оплачен" onclick="pickPay('Оплачен')">✅ Оплачен</button>
+      </div>
+    </div>
+
+    <button class="btn-primary" id="saveBtn" onclick="saveOrder()">Сохранить</button>
+    <button class="btn-danger" id="deleteBtn" style="display:none;" onclick="deleteOrder()">🗑 Удалить заказ</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const API_URL = 'https://script.google.com/macros/s/AKfycbx-jQpV7ffRAN0g0BZ3kiA-15EMfrnAiMm89WNoiwVdb0aUlovO3NPmUmKbtzGbK1ppzg/exec';
+
+  const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+  if (tg) {
+    tg.ready();
+    tg.expand();
+  }
+
+  let orders = [];
+  let currentTab = 'orders';
+  let currentFilter = 'active';
+  let editingOrder = null;
+  let formStatus = 'Принят';
+  let formPay = 'Не оплачен';
+
+  const STATUS_META = {
+    'Принят':    { emoji: '🟡', cls: 'st-new' },
+    'В работе':  { emoji: '🔵', cls: 'st-work' },
+    'Отправлен': { emoji: '🟠', cls: 'st-sent' },
+    'Доставлен': { emoji: '🟢', cls: 'st-done' }
+  };
+
+  const PAY_META = {
+    'Не оплачен': { emoji: '❌', cls: 'pay-no' },
+    'Предоплата': { emoji: '🌗', cls: 'pay-pre' },
+    'Оплачен':    { emoji: '✅', cls: 'pay-ok' }
+  };
+
+  function haptic(type) {
+    try {
+      if (!tg || !tg.HapticFeedback) return;
+      if (type === 'success' || type === 'error') tg.HapticFeedback.notificationOccurred(type);
+      else tg.HapticFeedback.impactOccurred('light');
+    } catch (e) {}
+  }
+
+  function esc(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function fmtMoney(v) {
+    const n = Number(v);
+    if (isNaN(n)) return esc(v);
+    return (Math.round(n * 100) / 100).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ₽';
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.style.display = 'block';
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.style.display = 'none'; }, 2400);
+  }
+
+  function showError(msg) {
+    const box = document.getElementById('errorBox');
+    if (!msg) { box.style.display = 'none'; return; }
+    box.textContent = msg;
+    box.style.display = 'block';
+  }
+
+  async function apiCall(action, payload) {
+    const initData = tg ? tg.initData : '';
+    if (!initData) {
+      throw new Error('Откройте это приложение внутри Telegram через кнопку в боте.');
+    }
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ api: true, action: action, initData: initData, payload: payload || {} }),
+      redirect: 'follow'
+    });
+    const json = await res.json();
+    if (json.orders) orders = json.orders;
+    if (!json.ok) throw new Error(json.error || 'Ошибка сервера');
+    return json;
+  }
+
+  async function loadOrders() {
+    const btn = document.getElementById('refreshBtn');
+    btn.style.opacity = '0.5';
+    showError('');
+    if (orders.length === 0) {
+      document.getElementById('ordersView').innerHTML = '<div class="empty">Загрузка заказов...</div>';
+    }
+    try {
+      await apiCall('list');
+      renderOrders();
+      renderStats();
+    } catch (e) {
+      showError(e.message);
+      document.getElementById('ordersView').innerHTML = '';
+    } finally {
+      btn.style.opacity = '1';
+    }
+  }
+
+  function switchTab(tab) {
+    currentTab = tab;
+    haptic();
+    document.getElementById('tabOrders').classList.toggle('active', tab === 'orders');
+    document.getElementById('tabStats').classList.toggle('active', tab === 'stats');
+    document.getElementById('ordersControls').style.display = tab === 'orders' ? 'block' : 'none';
+    document.getElementById('ordersView').style.display = tab === 'orders' ? 'block' : 'none';
+    document.getElementById('statsView').style.display = tab === 'stats' ? 'block' : 'none';
+    if (tab === 'stats') renderStats();
+  }
+
+  function setFilter(f) {
+    currentFilter = f;
+    haptic();
+    document.querySelectorAll('#filterBar .chip').forEach(c => {
+      c.classList.toggle('active', c.dataset.filter === f);
+    });
+    renderOrders();
+  }
+
+  function getDeadlineBadge(o) {
+    if (!o.deadline) return '';
+    const isClosed = o.status === 'Доставлен' || o.status === 'Отправлен';
+    if (isClosed) return `<span class="badge dl-norm">⏳ ${esc(o.deadline)}</span>`;
+    if (o.diffDays !== null && o.diffDays < 0) {
+      return `<span class="badge dl-over">🚨 ${esc(o.deadline)} (просрочен)</span>`;
+    }
+    if (o.diffDays === 0) {
+      return `<span class="badge dl-over">🔥 Сегодня (${esc(o.deadline)})</span>`;
+    }
+    if (o.diffDays === 1) {
+      return `<span class="badge dl-soon">⏳ Завтра (${esc(o.deadline)})</span>`;
+    }
+    return `<span class="badge dl-norm">⏳ ${esc(o.deadline)}</span>`;
+  }
+
+  function renderOrders() {
+    const q = document.getElementById('searchInput').value.trim().toLowerCase();
+    const list = orders.filter(o => {
+      if (currentFilter === 'active' && o.status === 'Доставлен') return false;
+      if (currentFilter === 'done' && o.status !== 'Доставлен') return false;
+      if (currentFilter === 'unpaid' && o.payment === 'Оплачен') return false;
+      if (currentFilter === 'urgent') {
+        const open = o.status !== 'Доставлен' && o.status !== 'Отправлен';
+        if (!open || o.diffDays === null || o.diffDays > 2) return false;
+      }
+      if (q) {
+        const hay = (o.client + ' ' + o.order + ' #' + o.num).toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    const box = document.getElementById('ordersView');
+    if (list.length === 0) {
+      box.innerHTML = '<div class="empty">По этому фильтру заказов нет</div>';
+      return;
+    }
+
+    box.innerHTML = list.map(o => {
+      const st = STATUS_META[o.status] || STATUS_META['Принят'];
+      const py = PAY_META[o.payment] || PAY_META['Не оплачен'];
+      return `
+        <div class="card" onclick="openModal(${o.row})">
+          <div class="card-top">
+            <div class="card-client"><span class="card-num">#${o.num}</span>${esc(o.client)}</div>
+            <div class="card-price">${fmtMoney(o.price)}</div>
+          </div>
+          <div class="card-order">${esc(o.order)}</div>
+          <div class="badges">
+            <span class="badge ${st.cls}">${st.emoji} ${esc(o.status)}</span>
+            <span class="badge ${py.cls}">${py.emoji} ${esc(o.payment)}</span>
+            ${getDeadlineBadge(o)}
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderStats() {
+    let totalSum = 0, paidSum = 0, preSum = 0, unpaidSum = 0;
+    let paidCnt = 0, preCnt = 0, unpaidCnt = 0;
+    let urgentCnt = 0;
+    const byStatus = { 'Принят': 0, 'В работе': 0, 'Отправлен': 0, 'Доставлен': 0 };
+
+    orders.forEach(o => {
+      const amt = Number(o.price) || 0;
+      totalSum += amt;
+      if (byStatus[o.status] !== undefined) byStatus[o.status]++;
+      if (o.payment === 'Оплачен') { paidCnt++; paidSum += amt; }
+      else if (o.payment === 'Предоплата') { preCnt++; preSum += amt; }
+      else { unpaidCnt++; unpaidSum += amt; }
+
+      if (o.status !== 'Доставлен' && o.status !== 'Отправлен' && o.diffDays !== null && o.diffDays <= 1) {
+        urgentCnt++;
+      }
+    });
+
+    document.getElementById('statsView').innerHTML = `
+      <div class="stats-grid">
+        <div class="stat-box wide">
+          <div class="stat-label">Общая сумма заказов (${orders.length} шт.)</div>
+          <div class="stat-val">${fmtMoney(totalSum)}</div>
+          ${urgentCnt > 0 ? `<div class="stat-sub" style="color:var(--danger);font-weight:600;">⏰ Срочных / просроченных: ${urgentCnt}</div>` : ''}
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">✅ Оплачено</div>
+          <div class="stat-val" style="color:#2e7d32;">${fmtMoney(paidSum)}</div>
+          <div class="stat-sub">${paidCnt} заказ(ов)</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">🌗 Предоплата</div>
+          <div class="stat-val" style="color:#b28200;">${fmtMoney(preSum)}</div>
+          <div class="stat-sub">${preCnt} заказ(ов)</div>
+        </div>
+        <div class="stat-box wide">
+          <div class="stat-label">❌ Не оплачено</div>
+          <div class="stat-val" style="color:#d32f2f;">${fmtMoney(unpaidSum)}</div>
+          <div class="stat-sub">${unpaidCnt} заказ(ов)</div>
+        </div>
+      </div>
+
+      <div class="card" style="cursor:default;">
+        <div style="font-weight:700;margin-bottom:6px;">По статусам</div>
+        <div class="stat-row"><span>🟡 Принят</span><b>${byStatus['Принят']}</b></div>
+        <div class="stat-row"><span>🔵 В работе</span><b>${byStatus['В работе']}</b></div>
+        <div class="stat-row"><span>🟠 Отправлен</span><b>${byStatus['Отправлен']}</b></div>
+        <div class="stat-row"><span>🟢 Доставлен</span><b>${byStatus['Доставлен']}</b></div>
+      </div>
+    `;
+  }
+
+  function pickStatus(val) {
+    formStatus = val;
+    haptic();
+    document.querySelectorAll('#statusPills .pill').forEach(p => {
+      p.classList.toggle('selected', p.dataset.val === val);
+    });
+  }
+
+  function pickPay(val) {
+    formPay = val;
+    haptic();
+    document.querySelectorAll('#payPills .pill').forEach(p => {
+      p.classList.toggle('selected', p.dataset.val === val);
+    });
+  }
+
+  function openModal(row) {
+    haptic();
+    editingOrder = row ? orders.find(o => o.row === row) || null : null;
+    document.getElementById('modalTitle').textContent = editingOrder ? `Заказ #${editingOrder.num}` : 'Новый заказ';
+    document.getElementById('fClient').value = editingOrder ? editingOrder.client : '';
+    document.getElementById('fOrder').value = editingOrder ? editingOrder.order : '';
+    document.getElementById('fPrice').value = editingOrder ? editingOrder.price : '';
+    document.getElementById('fDeadline').value = editingOrder ? editingOrder.deadlineIso : '';
+    pickStatus(editingOrder ? editingOrder.status : 'Принят');
+    pickPay(editingOrder ? editingOrder.payment : 'Не оплачен');
+    document.getElementById('deleteBtn').style.display = editingOrder ? 'block' : 'none';
+    document.getElementById('modalBackdrop').classList.add('open');
+  }
+
+  function closeModal() {
+    document.getElementById('modalBackdrop').classList.remove('open');
+  }
+
+  async function saveOrder() {
+    const client = document.getElementById('fClient').value.trim();
+    const order = document.getElementById('fOrder').value.trim();
+    const price = document.getElementById('fPrice').value.trim();
+    const deadlineIso = document.getElementById('fDeadline').value;
+
+    if (!client || !order) {
+      haptic('error');
+      showToast('Заполните клиента и состав заказа');
+      return;
+    }
+
+    const btn = document.getElementById('saveBtn');
+    btn.disabled = true;
+    btn.textContent = 'Сохранение...';
+
+    try {
+      const payload = { client, order, price, status: formStatus, payment: formPay, deadlineIso };
+      if (editingOrder) {
+        payload.row = editingOrder.row;
+        payload.createdAt = editingOrder.createdAt;
+        await apiCall('update', payload);
+        showToast('✅ Заказ обновлен');
+      } else {
+        await apiCall('create', payload);
+        showToast('✅ Заказ добавлен');
+      }
+      haptic('success');
+      closeModal();
+      renderOrders();
+      renderStats();
+    } catch (e) {
+      haptic('error');
+      showToast(e.message);
+      renderOrders();
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Сохранить';
+    }
+  }
+
+  function deleteOrder() {
+    if (!editingOrder) return;
+    const runDelete = async () => {
+      const btn = document.getElementById('deleteBtn');
+      btn.disabled = true;
+      btn.textContent = 'Удаление...';
+      try {
+        await apiCall('delete', { row: editingOrder.row, createdAt: editingOrder.createdAt });
+        haptic('success');
+        closeModal();
+        renderOrders();
+        renderStats();
+        showToast('🗑 Заказ удален');
+      } catch (e) {
+        haptic('error');
+        showToast(e.message);
+        renderOrders();
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '🗑 Удалить заказ';
+      }
+    };
+
+    if (tg && tg.showConfirm) {
+      tg.showConfirm(`Удалить заказ #${editingOrder.num} (${editingOrder.client})?`, ok => { if (ok) runDelete(); });
+    } else if (confirm(`Удалить заказ #${editingOrder.num}?`)) {
+      runDelete();
+    }
+  }
+
+  loadOrders();
+</script>
+</body>
+</html>
