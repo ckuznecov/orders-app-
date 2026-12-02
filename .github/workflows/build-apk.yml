@@ -1,0 +1,141 @@
+name: Сборка APK (Вяжет Мама)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Скачать репозиторий
+        uses: actions/checkout@v4
+
+      - name: Настроить Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Настроить Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Создать Android-проект на базе Capacitor
+        run: |
+          mkdir -p app_build/www
+          cp index.html app_build/www/index.html
+          cd app_build
+          npm init -y
+          npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          cat << 'EOF' > capacitor.config.json
+          {
+            "appId": "ru.vyazhetmama.orders",
+            "appName": "Вяжет Мама",
+            "webDir": "www",
+            "server": {
+              "url": "https://ckuznecov.github.io/orders-app-/",
+              "cleartext": false
+            }
+          }
+          EOF
+          npx cap add android
+
+      - name: Подставить иконку и заставку «Вяжет Мама»
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq python3-pil
+          python3 - << 'PYEOF'
+          import os
+          from PIL import Image
+
+          src = next((f for f in ['icon.jpg', 'icon.png'] if os.path.exists(f)), None)
+          if not src:
+              raise SystemExit('Файл icon.jpg или icon.png не найден в корне репозитория')
+
+          RESAMPLE = getattr(Image, 'Resampling', Image).LANCZOS
+          img = Image.open(src).convert('RGBA')
+          side = min(img.size)
+          left = (img.width - side) // 2
+          top = (img.height - side) // 2
+          img = img.crop((left, top, left + side, top + side))
+
+          res = 'app_build/android/app/src/main/res'
+
+          legacy_sizes = {
+              'mipmap-mdpi': 48,
+              'mipmap-hdpi': 72,
+              'mipmap-xhdpi': 96,
+              'mipmap-xxhdpi': 144,
+              'mipmap-xxxhdpi': 192,
+          }
+          for folder, size in legacy_sizes.items():
+              out_dir = os.path.join(res, folder)
+              os.makedirs(out_dir, exist_ok=True)
+              resized = img.resize((size, size), RESAMPLE)
+              resized.save(os.path.join(out_dir, 'ic_launcher.png'))
+              resized.save(os.path.join(out_dir, 'ic_launcher_round.png'))
+
+          fg_sizes = {
+              'mipmap-mdpi': 108,
+              'mipmap-hdpi': 162,
+              'mipmap-xhdpi': 216,
+              'mipmap-xxhdpi': 324,
+              'mipmap-xxxhdpi': 432,
+          }
+          for folder, size in fg_sizes.items():
+              out_dir = os.path.join(res, folder)
+              os.makedirs(out_dir, exist_ok=True)
+              canvas = Image.new('RGBA', (size, size), (247, 243, 237, 0))
+              inner = int(size * 0.68)
+              art = img.resize((inner, inner), RESAMPLE)
+              offset = (size - inner) // 2
+              canvas.paste(art, (offset, offset), art)
+              canvas.save(os.path.join(out_dir, 'ic_launcher_foreground.png'))
+
+          values_dir = os.path.join(res, 'values')
+          os.makedirs(values_dir, exist_ok=True)
+          with open(os.path.join(values_dir, 'ic_launcher_bg.xml'), 'w', encoding='utf-8') as f:
+              f.write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n  <color name="ic_launcher_bg">#f7f3ed</color>\n</resources>\n')
+
+          anydpi_dir = os.path.join(res, 'mipmap-anydpi-v26')
+          os.makedirs(anydpi_dir, exist_ok=True)
+          adaptive_xml = (
+              '<?xml version="1.0" encoding="utf-8"?>\n'
+              '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n'
+              '  <background android:drawable="@color/ic_launcher_bg"/>\n'
+              '  <foreground android:drawable="@mipmap/ic_launcher_foreground"/>\n'
+              '</adaptive-icon>\n'
+          )
+          with open(os.path.join(anydpi_dir, 'ic_launcher.xml'), 'w', encoding='utf-8') as f:
+              f.write(adaptive_xml)
+          with open(os.path.join(anydpi_dir, 'ic_launcher_round.xml'), 'w', encoding='utf-8') as f:
+              f.write(adaptive_xml)
+
+          for root, _, files in os.walk(res):
+              if 'splash.png' in files:
+                  sp_path = os.path.join(root, 'splash.png')
+                  with Image.open(sp_path) as sp:
+                      w, h = sp.size
+                  bg = Image.new('RGB', (w, h), (247, 243, 237))
+                  logo_size = int(min(w, h) * 0.45)
+                  art = img.resize((logo_size, logo_size), RESAMPLE)
+                  bg.paste(art, ((w - logo_size) // 2, (h - logo_size) // 2), art)
+                  bg.save(sp_path)
+          PYEOF
+
+      - name: Собрать APK
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
+          cd app_build/android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Подготовить файл APK
+        run: cp app_build/android/app/build/outputs/apk/debug/app-debug.apk vyazhet-mama.apk
+
+      - name: Сохранить APK для скачивания
+        uses: actions/upload-artifact@v4
+        with:
+          name: vyazhet-mama-apk
+          path: vyazhet-mama.apk
