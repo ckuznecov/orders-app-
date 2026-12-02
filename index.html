@@ -220,22 +220,21 @@
     .filters {
       display: flex;
       gap: 6px;
-      overflow-x: auto;
       padding-bottom: 2px;
-      scrollbar-width: none;
     }
-    .filters::-webkit-scrollbar { display: none; }
 
     .chip {
+      flex: 1 1 auto;
       border: 1px solid var(--border);
       background: var(--card-bg);
       color: var(--text);
-      padding: 6px 12px;
+      padding: 7px 8px;
       border-radius: 20px;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
       white-space: nowrap;
       cursor: pointer;
+      text-align: center;
     }
     .chip.active {
       border-color: var(--btn);
@@ -301,6 +300,21 @@
     .dl-norm { background: var(--sec-bg); color: var(--hint); }
     .dl-soon { background: rgba(196, 107, 46, 0.20); color: #9c4a14; }
     .dl-over { background: rgba(198, 66, 58, 0.18); color: #a82c24; }
+
+    .src-tag { background: var(--sec-bg); color: var(--text); }
+
+    .card-archive-btn {
+      margin-left: auto;
+      border: 1px solid var(--border);
+      background: var(--sec-bg);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .card-archive-btn:active { transform: scale(0.96); }
 
     @media (prefers-color-scheme: dark) {
       .st-new, .pay-pre { color: #f2c96b; }
@@ -461,7 +475,20 @@
       margin-top: 6px;
       box-shadow: 0 3px 10px rgba(61, 36, 21, 0.20);
     }
-    .btn-primary:disabled { opacity: 0.55; }
+    .btn-primary:disabled, .btn-secondary:disabled { opacity: 0.55; }
+
+    .btn-secondary {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--sec-bg);
+      color: var(--text);
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 8px;
+    }
 
     .btn-danger {
       width: 100%;
@@ -532,11 +559,9 @@
     <div id="ordersControls">
       <input type="search" id="searchInput" class="search-input" placeholder="🔍 Поиск по клиенту или заказу..." oninput="renderOrders()">
       <div class="filters" id="filterBar">
-        <button class="chip active" data-filter="active" onclick="setFilter('active')">Активные</button>
-        <button class="chip" data-filter="urgent" onclick="setFilter('urgent')">⏳ Срочные</button>
-        <button class="chip" data-filter="unpaid" onclick="setFilter('unpaid')">❌ Долги</button>
-        <button class="chip" data-filter="done" onclick="setFilter('done')">🟢 Доставлены</button>
-        <button class="chip" data-filter="all" onclick="setFilter('all')">Все</button>
+        <button class="chip active" data-filter="avito" onclick="setFilter('avito')">Заказы Авито</button>
+        <button class="chip" data-filter="offline" onclick="setFilter('offline')">Offline Заказы</button>
+        <button class="chip" data-filter="archive" onclick="setFilter('archive')">📦 Архив</button>
       </div>
     </div>
   </div>
@@ -555,6 +580,14 @@
     <div class="modal-head">
       <div class="modal-title" id="modalTitle">Новый заказ</div>
       <button class="icon-btn" onclick="closeModal()">✕</button>
+    </div>
+
+    <div class="field">
+      <label>Откуда заказ</label>
+      <div class="pill-group" id="sourcePills">
+        <button type="button" class="pill" data-val="Авито" onclick="pickSource('Авито')">🛍 Авито</button>
+        <button type="button" class="pill" data-val="Offline" onclick="pickSource('Offline')">🏠 Offline</button>
+      </div>
     </div>
 
     <div class="field">
@@ -597,6 +630,7 @@
     </div>
 
     <button class="btn-primary" id="saveBtn" onclick="saveOrder()">Сохранить</button>
+    <button class="btn-secondary" id="archiveBtn" style="display:none;" onclick="toggleArchive()"></button>
     <button class="btn-danger" id="deleteBtn" style="display:none;" onclick="deleteOrder()">🗑 Удалить заказ</button>
   </div>
 </div>
@@ -626,8 +660,9 @@
   let savedPin = localStorage.getItem(PIN_STORAGE_KEY) || '';
   let orders = [];
   let currentTab = 'orders';
-  let currentFilter = 'active';
+  let currentFilter = 'avito';
   let editingOrder = null;
+  let formSource = 'Авито';
   let formStatus = 'Принят';
   let formPay = 'Не оплачен';
 
@@ -824,13 +859,13 @@
   function renderOrders() {
     const q = document.getElementById('searchInput').value.trim().toLowerCase();
     const list = orders.filter(o => {
-      if (currentFilter === 'active' && o.status === 'Доставлен') return false;
-      if (currentFilter === 'done' && o.status !== 'Доставлен') return false;
-      if (currentFilter === 'unpaid' && o.payment === 'Оплачен') return false;
-      if (currentFilter === 'urgent') {
-        const open = o.status !== 'Доставлен' && o.status !== 'Отправлен';
-        if (!open || o.diffDays === null || o.diffDays > 2) return false;
-      }
+      const src = o.source === 'Offline' ? 'Offline' : 'Авито';
+      const isArch = Boolean(o.archived);
+
+      if (currentFilter === 'archive' && !isArch) return false;
+      if (currentFilter === 'avito' && (isArch || src !== 'Авито')) return false;
+      if (currentFilter === 'offline' && (isArch || src !== 'Offline')) return false;
+
       if (q) {
         const hay = (o.client + ' ' + o.order + ' #' + o.num).toLowerCase();
         if (!hay.includes(q)) return false;
@@ -840,13 +875,26 @@
 
     const box = document.getElementById('ordersView');
     if (list.length === 0) {
-      box.innerHTML = '<div class="empty">По этому фильтру заказов нет</div>';
+      const emptyLabels = {
+        avito: 'Заказов с Авито пока нет',
+        offline: 'Offline заказов пока нет',
+        archive: 'В архиве пока пусто'
+      };
+      box.innerHTML = `<div class="empty">${emptyLabels[currentFilter] || 'Заказов нет'}</div>`;
       return;
     }
 
     box.innerHTML = list.map(o => {
       const st = STATUS_META[o.status] || STATUS_META['Принят'];
       const py = PAY_META[o.payment] || PAY_META['Не оплачен'];
+      const src = o.source === 'Offline' ? 'Offline' : 'Авито';
+      const srcBadge = currentFilter === 'archive'
+        ? `<span class="badge src-tag">${src === 'Offline' ? '🏠 Offline' : '🛍 Авито'}</span>`
+        : '';
+      const archiveBtn = (!o.archived && o.status === 'Доставлен')
+        ? `<button type="button" class="card-archive-btn" onclick="quickArchive(event, ${o.row})">📦 В архив</button>`
+        : '';
+
       return `
         <div class="card" onclick="openModal(${o.row})">
           <div class="card-top">
@@ -855,9 +903,11 @@
           </div>
           <div class="card-order">${esc(o.order)}</div>
           <div class="badges">
+            ${srcBadge}
             <span class="badge ${st.cls}">${st.emoji} ${esc(o.status)}</span>
             <span class="badge ${py.cls}">${py.emoji} ${esc(o.payment)}</span>
             ${getDeadlineBadge(o)}
+            ${archiveBtn}
           </div>
         </div>
       `;
@@ -868,6 +918,7 @@
     let totalSum = 0, paidSum = 0, preSum = 0, unpaidSum = 0;
     let paidCnt = 0, preCnt = 0, unpaidCnt = 0;
     let urgentCnt = 0;
+    let avitoCnt = 0, offlineCnt = 0, archiveCnt = 0;
     const byStatus = { 'Принят': 0, 'В работе': 0, 'Отправлен': 0, 'Доставлен': 0 };
 
     orders.forEach(o => {
@@ -878,7 +929,11 @@
       else if (o.payment === 'Предоплата') { preCnt++; preSum += amt; }
       else { unpaidCnt++; unpaidSum += amt; }
 
-      if (o.status !== 'Доставлен' && o.status !== 'Отправлен' && o.diffDays !== null && o.diffDays <= 1) {
+      if (o.archived) archiveCnt++;
+      if (o.source === 'Offline') offlineCnt++;
+      else avitoCnt++;
+
+      if (!o.archived && o.status !== 'Доставлен' && o.status !== 'Отправлен' && o.diffDays !== null && o.diffDays <= 1) {
         urgentCnt++;
       }
     });
@@ -908,6 +963,13 @@
       </div>
 
       <div class="card" style="cursor:default;">
+        <div style="font-weight:800;margin-bottom:6px;">По источникам</div>
+        <div class="stat-row"><span>🛍 Заказы Авито</span><b>${avitoCnt}</b></div>
+        <div class="stat-row"><span>🏠 Offline Заказы</span><b>${offlineCnt}</b></div>
+        <div class="stat-row"><span>📦 В архиве</span><b>${archiveCnt}</b></div>
+      </div>
+
+      <div class="card" style="cursor:default;">
         <div style="font-weight:800;margin-bottom:6px;">По статусам</div>
         <div class="stat-row"><span>🟡 Принят</span><b>${byStatus['Принят']}</b></div>
         <div class="stat-row"><span>🔵 В работе</span><b>${byStatus['В работе']}</b></div>
@@ -917,12 +979,38 @@
     `;
   }
 
+  function pickSource(val) {
+    formSource = val === 'Offline' ? 'Offline' : 'Авито';
+    haptic();
+    document.querySelectorAll('#sourcePills .pill').forEach(p => {
+      p.classList.toggle('selected', p.dataset.val === formSource);
+    });
+  }
+
+  function updateArchiveBtn() {
+    const btn = document.getElementById('archiveBtn');
+    if (!editingOrder) {
+      btn.style.display = 'none';
+      return;
+    }
+    if (editingOrder.archived) {
+      btn.style.display = 'block';
+      btn.textContent = '↩️ Вернуть из архива';
+    } else if (formStatus === 'Доставлен') {
+      btn.style.display = 'block';
+      btn.textContent = '📦 Переместить в архив';
+    } else {
+      btn.style.display = 'none';
+    }
+  }
+
   function pickStatus(val) {
     formStatus = val;
     haptic();
     document.querySelectorAll('#statusPills .pill').forEach(p => {
       p.classList.toggle('selected', p.dataset.val === val);
     });
+    updateArchiveBtn();
   }
 
   function pickPay(val) {
@@ -941,8 +1029,11 @@
     document.getElementById('fOrder').value = editingOrder ? editingOrder.order : '';
     document.getElementById('fPrice').value = editingOrder ? editingOrder.price : '';
     document.getElementById('fDeadline').value = editingOrder ? editingOrder.deadlineIso : '';
+    const defaultSource = currentFilter === 'offline' ? 'Offline' : 'Авито';
+    pickSource(editingOrder ? (editingOrder.source || 'Авито') : defaultSource);
     pickStatus(editingOrder ? editingOrder.status : 'Принят');
     pickPay(editingOrder ? editingOrder.payment : 'Не оплачен');
+    updateArchiveBtn();
     document.getElementById('deleteBtn').style.display = editingOrder ? 'block' : 'none';
     document.getElementById('modalBackdrop').classList.add('open');
   }
@@ -968,7 +1059,16 @@
     btn.textContent = 'Сохранение...';
 
     try {
-      const payload = { client, order, price, status: formStatus, payment: formPay, deadlineIso };
+      const payload = {
+        client,
+        order,
+        price,
+        status: formStatus,
+        payment: formPay,
+        deadlineIso,
+        source: formSource,
+        archived: editingOrder ? (Boolean(editingOrder.archived) && formStatus === 'Доставлен') : false
+      };
       if (editingOrder) {
         payload.row = editingOrder.row;
         payload.createdAt = editingOrder.createdAt;
@@ -996,6 +1096,99 @@
     } finally {
       btn.disabled = false;
       btn.textContent = 'Сохранить';
+    }
+  }
+
+  async function toggleArchive() {
+    if (!editingOrder) return;
+    const targetArchived = !editingOrder.archived;
+
+    if (targetArchived && formStatus !== 'Доставлен') {
+      haptic('error');
+      showToast('В архив можно убрать только доставленный заказ');
+      return;
+    }
+
+    const client = document.getElementById('fClient').value.trim();
+    const order = document.getElementById('fOrder').value.trim();
+    const price = document.getElementById('fPrice').value.trim();
+    const deadlineIso = document.getElementById('fDeadline').value;
+
+    if (!client || !order) {
+      haptic('error');
+      showToast('Заполните клиента и состав заказа');
+      return;
+    }
+
+    const btn = document.getElementById('archiveBtn');
+    btn.disabled = true;
+    btn.textContent = targetArchived ? 'Перемещение...' : 'Возврат...';
+
+    try {
+      await apiCall('update', {
+        row: editingOrder.row,
+        createdAt: editingOrder.createdAt,
+        client,
+        order,
+        price,
+        status: formStatus,
+        payment: formPay,
+        deadlineIso,
+        source: formSource,
+        archived: targetArchived
+      });
+      haptic('success');
+      closeModal();
+      renderOrders();
+      renderStats();
+      showToast(targetArchived ? '📦 Заказ перемещен в архив' : '↩️ Заказ возвращен из архива');
+    } catch (e) {
+      haptic('error');
+      if (e.authError && !tgInitData) {
+        localStorage.removeItem(PIN_STORAGE_KEY);
+        savedPin = '';
+        closeModal();
+        showPinScreen(e.message);
+        return;
+      }
+      showToast(e.message);
+      renderOrders();
+    } finally {
+      btn.disabled = false;
+      updateArchiveBtn();
+    }
+  }
+
+  async function quickArchive(ev, row) {
+    ev.stopPropagation();
+    const o = orders.find(item => item.row === row);
+    if (!o || o.archived || o.status !== 'Доставлен') return;
+
+    const btn = ev.currentTarget;
+    btn.disabled = true;
+    btn.textContent = '...';
+
+    try {
+      await apiCall('update', {
+        row: o.row,
+        createdAt: o.createdAt,
+        client: o.client,
+        order: o.order,
+        price: o.price,
+        status: o.status,
+        payment: o.payment,
+        deadlineIso: o.deadlineIso,
+        source: o.source || 'Авито',
+        archived: true
+      });
+      haptic('success');
+      renderOrders();
+      renderStats();
+      showToast('📦 Заказ перемещен в архив');
+    } catch (e) {
+      haptic('error');
+      showToast(e.message);
+      renderOrders();
     }
   }
 
