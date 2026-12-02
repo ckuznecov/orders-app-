@@ -55,6 +55,10 @@
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
+    html, body {
+      overscroll-behavior-y: contain;
+    }
+
     body {
       margin: 0;
       padding: 0;
@@ -156,9 +160,7 @@
     .topbar-row {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 10px;
+      gap: 7px;
     }
 
     .tabs {
@@ -167,6 +169,7 @@
       border-radius: 12px;
       padding: 3px;
       flex: 1;
+      min-width: 0;
       border: 1px solid var(--border);
     }
 
@@ -176,11 +179,14 @@
       background: transparent;
       color: var(--hint);
       font-weight: 600;
-      font-size: 14px;
-      padding: 7px 10px;
+      font-size: 13px;
+      padding: 7px 4px;
       border-radius: 9px;
       cursor: pointer;
       transition: 0.15s;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .tab-btn.active {
@@ -193,22 +199,33 @@
       border: 1px solid var(--border);
       background: var(--sec-bg);
       color: var(--text);
-      width: 38px;
-      height: 38px;
+      width: 36px;
+      height: 36px;
       border-radius: 11px;
-      font-size: 17px;
+      font-size: 16px;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
       flex-shrink: 0;
     }
+    .icon-btn.active {
+      border-color: var(--btn);
+      background: var(--btn);
+      color: var(--btn-text);
+    }
 
-    .search-row {
-      display: flex;
+    #ordersControls {
+      margin-top: 9px;
+    }
+
+    .search-drawer {
+      display: none;
       gap: 6px;
       margin-bottom: 8px;
+      align-items: center;
     }
+    .search-drawer.open { display: flex; }
 
     .search-input {
       flex: 1;
@@ -224,28 +241,17 @@
     .search-input::placeholder { color: var(--hint); }
     .search-input:focus { border-color: var(--btn); }
 
-    .sort-btn {
-      border: 1px solid var(--border);
-      background: var(--card-bg);
-      color: var(--text);
-      padding: 0 11px;
-      border-radius: 11px;
-      font-size: 12.5px;
-      font-weight: 700;
-      white-space: nowrap;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-    .sort-btn.active {
-      border-color: var(--btn);
-      background: var(--btn);
-      color: var(--btn-text);
+    .controls-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
     }
 
     .filters {
       display: flex;
-      gap: 6px;
-      padding-bottom: 2px;
+      flex: 1;
+      min-width: 0;
+      gap: 5px;
     }
 
     .chip {
@@ -253,9 +259,9 @@
       border: 1px solid var(--border);
       background: var(--card-bg);
       color: var(--text);
-      padding: 7px 6px;
+      padding: 7px 5px;
       border-radius: 20px;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 600;
       white-space: nowrap;
       cursor: pointer;
@@ -270,7 +276,52 @@
     .chip-cnt {
       opacity: 0.78;
       font-weight: 700;
-      margin-left: 2px;
+      margin-left: 1px;
+    }
+
+    .sort-icon-btn {
+      border: 1px solid var(--border);
+      background: var(--card-bg);
+      color: var(--text);
+      height: 32px;
+      padding: 0 9px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .sort-icon-btn.active {
+      border-color: var(--btn);
+      background: var(--btn);
+      color: var(--btn-text);
+    }
+
+    /* Pull-to-refresh индикатор */
+    .ptr-indicator {
+      height: 0;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: height 0.2s ease, opacity 0.2s ease;
+      opacity: 0;
+    }
+    .ptr-indicator.pulling { transition: none; }
+
+    .ptr-pill {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 20px;
+      box-shadow: 0 2px 8px rgba(61, 36, 21, 0.12);
     }
 
     .container { padding: 12px 14px; }
@@ -458,6 +509,54 @@
     .stat-row.clickable { cursor: pointer; }
     .stat-row.clickable:active { opacity: 0.7; }
 
+    /* Профиль */
+    .profile-card {
+      text-align: center;
+      padding: 24px 18px 20px;
+      cursor: default;
+    }
+    .profile-card:active { transform: none; }
+
+    .profile-avatar {
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      margin: 0 auto 12px;
+      background: linear-gradient(145deg, var(--sec-bg), var(--card-bg));
+      border: 2px solid var(--border);
+      box-shadow: 0 6px 18px rgba(61, 36, 21, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      color: var(--btn);
+    }
+    .profile-avatar svg {
+      width: 66px;
+      height: 66px;
+      display: block;
+    }
+
+    .profile-name {
+      font-size: 22px;
+      font-weight: 800;
+      margin: 0 0 4px;
+    }
+
+    .profile-sub {
+      font-size: 13px;
+      color: var(--hint);
+      margin: 0;
+      font-weight: 600;
+    }
+
+    .ver-text {
+      font-size: 12px;
+      color: var(--hint);
+      text-align: center;
+      margin-top: 8px;
+    }
+
     .empty {
       background: var(--card-bg);
       border: 1px solid var(--border);
@@ -628,16 +727,6 @@
       font-weight: 600;
       margin-bottom: 12px;
     }
-
-    .ver-footer {
-      text-align: center;
-      margin-top: 12px;
-    }
-    .ver-text {
-      font-size: 12px;
-      color: var(--hint);
-      margin-top: 6px;
-    }
   </style>
 </head>
 <body>
@@ -657,32 +746,41 @@
   <div class="topbar">
     <div class="topbar-row">
       <div class="tabs">
-        <button class="tab-btn active" id="tabOrders" onclick="switchTab('orders')">📋 Заказы</button>
-        <button class="tab-btn" id="tabStats" onclick="switchTab('stats')">📊 Статистика</button>
+        <button class="tab-btn active" id="tabOrders" onclick="switchTab('orders')">Заказы</button>
+        <button class="tab-btn" id="tabStats" onclick="switchTab('stats')">Статистика</button>
+        <button class="tab-btn" id="tabProfile" onclick="switchTab('profile')">Профиль</button>
       </div>
-      <button class="icon-btn" id="refreshBtn" onclick="loadOrders()" title="Обновить список">🔄</button>
-      <button class="icon-btn" id="logoutBtn" style="display:none;" onclick="logout()" title="Выйти">🚪</button>
+      <button class="icon-btn" id="searchToggleBtn" onclick="toggleSearch()" title="Поиск">🔍</button>
     </div>
+
     <div id="ordersControls">
-      <div class="search-row">
-        <input type="search" id="searchInput" class="search-input" placeholder="🔍 Поиск по клиенту, заказу, контакту..." oninput="renderOrders()">
-        <button type="button" id="sortBtn" class="sort-btn" onclick="toggleSort()">🕒 Новые</button>
+      <div class="search-drawer" id="searchDrawer">
+        <input type="search" id="searchInput" class="search-input" placeholder="Клиент, заказ, контакт..." oninput="onSearchInput()">
+        <button type="button" class="icon-btn" onclick="clearAndCloseSearch()" title="Закрыть поиск">✕</button>
       </div>
-      <div class="filters" id="filterBar">
-        <button class="chip active" data-filter="avito" onclick="setFilter('avito')">Авито <span class="chip-cnt" id="cntAvito"></span></button>
-        <button class="chip" data-filter="offline" onclick="setFilter('offline')">Offline <span class="chip-cnt" id="cntOffline"></span></button>
-        <button class="chip" data-filter="archive" onclick="setFilter('archive')">📦 Архив <span class="chip-cnt" id="cntArchive"></span></button>
+      <div class="controls-row">
+        <div class="filters" id="filterBar">
+          <button class="chip active" data-filter="avito" onclick="setFilter('avito')">Авито <span class="chip-cnt" id="cntAvito"></span></button>
+          <button class="chip" data-filter="offline" onclick="setFilter('offline')">Offline <span class="chip-cnt" id="cntOffline"></span></button>
+          <button class="chip" data-filter="archive" onclick="setFilter('archive')">Архив <span class="chip-cnt" id="cntArchive"></span></button>
+        </div>
+        <button type="button" id="sortBtn" class="sort-icon-btn" onclick="toggleSort()" title="Сортировка">🕒</button>
       </div>
     </div>
+  </div>
+
+  <div class="ptr-indicator" id="ptrIndicator">
+    <div class="ptr-pill" id="ptrText">↓ Потяните для обновления</div>
   </div>
 
   <div class="container">
     <div id="errorBox" class="banner-err" style="display:none;"></div>
     <div id="ordersView"></div>
     <div id="statsView" style="display:none;"></div>
+    <div id="profileView" style="display:none;"></div>
   </div>
 
-  <button class="fab" onclick="openModal(null)">＋ Новый заказ</button>
+  <button class="fab" id="fabBtn" onclick="openModal(null)">＋ Новый заказ</button>
 </div>
 
 <div class="modal-backdrop" id="modalBackdrop" onclick="if(event.target===this) closeModal()">
@@ -767,9 +865,10 @@
 <div class="toast" id="toast"></div>
 
 <script>
-  const APP_VERSION = '2.1';
+  const APP_VERSION = '2.2';
   const API_URL = 'https://script.google.com/macros/s/AKfycbx-jQpV7ffRAN0g0BZ3kiA-15EMfrnAiMm89WNoiwVdb0aUlovO3NPmUmKbtzGbK1ppzg/exec';
   const PIN_STORAGE_KEY = 'orders_app_pin_v1';
+  const USER_STORAGE_KEY = 'orders_app_user_v1';
   const SORT_STORAGE_KEY = 'orders_app_sort_v1';
 
   if ('serviceWorker' in navigator) {
@@ -818,15 +917,26 @@
     } catch (e) {}
   }
 
+  function getTgDisplayName() {
+    try {
+      const u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+      if (u && u.first_name) return u.first_name;
+    } catch (e) {}
+    return '';
+  }
+
   function pad2(n) { return String(n).padStart(2, '0'); }
   function toLocalIso(d) { return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; }
 
   const nowDate = new Date();
   let savedPin = localStorage.getItem(PIN_STORAGE_KEY) || '';
+  let currentUserName = localStorage.getItem(USER_STORAGE_KEY) || getTgDisplayName() || 'Пользователь';
   let orders = [];
   let currentTab = 'orders';
   let currentFilter = 'avito';
   let currentSort = localStorage.getItem(SORT_STORAGE_KEY) === 'deadline' ? 'deadline' : 'newest';
+  let searchOpen = false;
+  let isLoadingOrders = false;
   let statsPeriod = 'this_month';
   let statsFrom = `${nowDate.getFullYear()}-${pad2(nowDate.getMonth() + 1)}-01`;
   let statsTo = toLocalIso(nowDate);
@@ -853,6 +963,33 @@
     'Предоплата': { emoji: '🌗', cls: 'pay-pre' },
     'Оплачен':    { emoji: '✅', cls: 'pay-ok' }
   };
+
+  const MALE_AVATAR_SVG = `
+    <svg viewBox="0 0 64 64" fill="currentColor" aria-hidden="true">
+      <path d="M32 10c-6.8 0-11.5 4.8-11.5 11.4 0 6.5 4.7 11.6 11.5 11.6s11.5-5.1 11.5-11.6C43.5 14.8 38.8 10 32 10z"/>
+      <path d="M12 56c0-10.2 8.8-17 20-17s20 6.8 20 17v2H12v-2z"/>
+    </svg>
+  `;
+
+  const FEMALE_AVATAR_SVG = `
+    <svg viewBox="0 0 64 64" fill="currentColor" aria-hidden="true">
+      <path d="M32 9c-8.2 0-14 5.4-14.5 13.8-.3 4.8-1.4 9.2-3.3 12.2 2.4 1 5.2 1.2 7.6.6 2.8 1.5 6.2 2.4 10.2 2.4s7.4-.9 10.2-2.4c2.4.6 5.2.4 7.6-.6-1.9-3-3-7.4-3.3-12.2C46 14.4 40.2 9 32 9z"/>
+      <path d="M14 56c0-9.2 8-15.5 18-15.5S50 46.8 50 56v2H14v-2z"/>
+    </svg>
+  `;
+
+  function isFemaleUser(name) {
+    return /марин/i.test(String(name || ''));
+  }
+
+  function setCurrentUser(apiName) {
+    let resolved = String(apiName || '').trim();
+    if (!resolved || resolved === 'Telegram') {
+      resolved = getTgDisplayName() || 'Серёжа';
+    }
+    currentUserName = resolved;
+    localStorage.setItem(USER_STORAGE_KEY, resolved);
+  }
 
   function haptic(type) {
     try {
@@ -950,8 +1087,39 @@
   function showAppShell() {
     document.getElementById('pinScreen').style.display = 'none';
     document.getElementById('appShell').style.display = 'block';
-    document.getElementById('logoutBtn').style.display = tgInitData ? 'none' : 'flex';
     updateSortBtn();
+    updateSearchBtnState();
+  }
+
+  function updateSearchBtnState() {
+    const btn = document.getElementById('searchToggleBtn');
+    const q = document.getElementById('searchInput').value.trim();
+    btn.classList.toggle('active', searchOpen || Boolean(q));
+  }
+
+  function toggleSearch() {
+    haptic();
+    searchOpen = !searchOpen;
+    const drawer = document.getElementById('searchDrawer');
+    drawer.classList.toggle('open', searchOpen);
+    updateSearchBtnState();
+    if (searchOpen) {
+      setTimeout(() => document.getElementById('searchInput').focus(), 40);
+    }
+  }
+
+  function onSearchInput() {
+    updateSearchBtnState();
+    renderOrders();
+  }
+
+  function clearAndCloseSearch() {
+    haptic();
+    document.getElementById('searchInput').value = '';
+    searchOpen = false;
+    document.getElementById('searchDrawer').classList.remove('open');
+    updateSearchBtnState();
+    renderOrders();
   }
 
   async function apiCall(action, payload, overridePin) {
@@ -970,6 +1138,7 @@
     });
     const json = await res.json();
     if (json.orders) orders = json.orders;
+    if (json.userName) setCurrentUser(json.userName);
     if (!json.ok) {
       const err = new Error(json.error || 'Ошибка сервера');
       err.authError = Boolean(json.authError);
@@ -1000,6 +1169,7 @@
       showAppShell();
       renderOrders();
       renderStats();
+      renderProfile();
       if (res.userName) showToast(`Вход выполнен: ${res.userName}`);
     } catch (e) {
       errEl.textContent = e.message;
@@ -1012,24 +1182,31 @@
   function logout() {
     if (!confirm('Выйти из аккаунта на этом телефоне?')) return;
     localStorage.removeItem(PIN_STORAGE_KEY);
+    localStorage.removeItem(USER_STORAGE_KEY);
     savedPin = '';
     orders = [];
     closeModal();
+    switchTab('orders');
     showPinScreen('');
   }
 
-  async function loadOrders() {
-    const btn = document.getElementById('refreshBtn');
-    btn.style.opacity = '0.5';
+  async function loadOrders(fromPtr) {
+    if (isLoadingOrders) return;
+    isLoadingOrders = true;
     showError('');
     checkAppUpdate();
-    if (orders.length === 0) {
+    if (orders.length === 0 && !fromPtr) {
       document.getElementById('ordersView').innerHTML = '<div class="empty">Загрузка заказов...</div>';
     }
     try {
       await apiCall('list');
       renderOrders();
       renderStats();
+      renderProfile();
+      if (fromPtr) {
+        haptic('success');
+        showToast('✅ Список заказов обновлён');
+      }
     } catch (e) {
       if (e.authError && !tgInitData) {
         localStorage.removeItem(PIN_STORAGE_KEY);
@@ -1038,9 +1215,9 @@
         return;
       }
       showError(e.message);
-      document.getElementById('ordersView').innerHTML = '';
+      if (!fromPtr) document.getElementById('ordersView').innerHTML = '';
     } finally {
-      btn.style.opacity = '1';
+      isLoadingOrders = false;
     }
   }
 
@@ -1049,10 +1226,17 @@
     haptic();
     document.getElementById('tabOrders').classList.toggle('active', tab === 'orders');
     document.getElementById('tabStats').classList.toggle('active', tab === 'stats');
+    document.getElementById('tabProfile').classList.toggle('active', tab === 'profile');
+
+    document.getElementById('searchToggleBtn').style.display = tab === 'orders' ? 'flex' : 'none';
     document.getElementById('ordersControls').style.display = tab === 'orders' ? 'block' : 'none';
     document.getElementById('ordersView').style.display = tab === 'orders' ? 'block' : 'none';
     document.getElementById('statsView').style.display = tab === 'stats' ? 'block' : 'none';
+    document.getElementById('profileView').style.display = tab === 'profile' ? 'block' : 'none';
+    document.getElementById('fabBtn').style.display = tab === 'profile' ? 'none' : 'flex';
+
     if (tab === 'stats') renderStats();
+    if (tab === 'profile') renderProfile();
   }
 
   function setFilter(f) {
@@ -1068,10 +1252,12 @@
     const btn = document.getElementById('sortBtn');
     if (!btn) return;
     if (currentSort === 'deadline') {
-      btn.textContent = '⏳ По сроку';
+      btn.textContent = '⏳';
+      btn.title = 'Сортировка: по дедлайну';
       btn.classList.add('active');
     } else {
-      btn.textContent = '🕒 Новые';
+      btn.textContent = '🕒';
+      btn.title = 'Сортировка: сначала новые';
       btn.classList.remove('active');
     }
   }
@@ -1173,7 +1359,7 @@
         offline: 'Offline заказов пока нет',
         archive: 'В архиве пока пусто'
       };
-      box.innerHTML = `<div class="empty">${emptyLabels[currentFilter] || 'Заказов нет'}</div>`;
+      box.innerHTML = `<div class="empty">${q ? 'По запросу ничего не найдено' : (emptyLabels[currentFilter] || 'Заказов нет')}</div>`;
       return;
     }
 
@@ -1408,13 +1594,118 @@
       </div>
 
       ${monthsHtml}
+    `;
+  }
 
-      <div class="ver-footer">
+  function renderProfile() {
+    const avatarSvg = isFemaleUser(currentUserName) ? FEMALE_AVATAR_SVG : MALE_AVATAR_SVG;
+    const authLabel = tgInitData ? 'Вход через Telegram' : 'Вход по PIN-коду';
+    const activeCnt = orders.filter(o => !o.archived).length;
+
+    document.getElementById('profileView').innerHTML = `
+      <div class="card profile-card">
+        <div class="profile-avatar">${avatarSvg}</div>
+        <div class="profile-name">${esc(currentUserName)}</div>
+        <p class="profile-sub">Вяжет Мама · ${authLabel}</p>
+      </div>
+
+      <div class="card" style="cursor:default;">
+        <div style="font-weight:800;margin-bottom:6px;">Сводка</div>
+        <div class="stat-row"><span>Активных заказов в списке</span><b>${activeCnt}</b></div>
+        <div class="stat-row"><span>Всего заказов в таблице</span><b>${orders.length}</b></div>
+        <div class="stat-row"><span>Обновление списка</span><span style="color:var(--hint);font-size:13px;">Свайп сверху вниз ↓</span></div>
+      </div>
+
+      <div class="card" style="cursor:default;">
+        <div style="font-weight:800;margin-bottom:4px;">Приложение</div>
         <button type="button" class="btn-secondary" onclick="forceReloadApp(true)">🔄 Обновить интерфейс (сбросить кэш)</button>
         <div class="ver-text">Версия интерфейса: ${APP_VERSION}</div>
       </div>
+
+      ${!tgInitData ? `<button type="button" class="btn-danger" onclick="logout()">🚪 Выйти из аккаунта</button>` : ''}
     `;
   }
+
+  /* Pull-to-refresh для вкладки Заказы */
+  (function initPullToRefresh() {
+    const indicator = document.getElementById('ptrIndicator');
+    const textEl = document.getElementById('ptrText');
+    const THRESHOLD = 58;
+    let startY = 0;
+    let startX = 0;
+    let pulling = false;
+    let pullDist = 0;
+
+    document.addEventListener('touchstart', e => {
+      if (currentTab !== 'orders' || isLoadingOrders) return;
+      if (document.getElementById('modalBackdrop').classList.contains('open')) return;
+      if (window.scrollY > 0 || !e.touches || e.touches.length !== 1) return;
+      startY = e.touches[0].clientY;
+      startX = e.touches[0].clientX;
+      pulling = false;
+      pullDist = 0;
+    }, { passive: true });
+
+    document.addEventListener('touchmove', e => {
+      if (startY === 0 || currentTab !== 'orders' || isLoadingOrders) return;
+      if (document.getElementById('modalBackdrop').classList.contains('open')) return;
+      if (!e.touches || e.touches.length !== 1) return;
+
+      const dy = e.touches[0].clientY - startY;
+      const dx = Math.abs(e.touches[0].clientX - startX);
+
+      if (!pulling) {
+        if (dy > 10 && dy > dx && window.scrollY <= 0) {
+          pulling = true;
+          indicator.classList.add('pulling');
+        } else if (dy < -5 || dx > 12) {
+          startY = 0;
+          return;
+        } else {
+          return;
+        }
+      }
+
+      if (pulling) {
+        if (dy <= 0) {
+          pullDist = 0;
+          indicator.style.height = '0px';
+          indicator.style.opacity = '0';
+          return;
+        }
+        e.preventDefault();
+        pullDist = Math.min(84, Math.round(dy * 0.48));
+        indicator.style.height = pullDist + 'px';
+        indicator.style.opacity = String(Math.min(1, pullDist / 40));
+        textEl.textContent = pullDist >= THRESHOLD ? '↑ Отпустите для обновления' : '↓ Потяните для обновления';
+      }
+    }, { passive: false });
+
+    const finishPull = async () => {
+      if (!pulling) {
+        startY = 0;
+        return;
+      }
+      indicator.classList.remove('pulling');
+      const shouldRefresh = pullDist >= THRESHOLD;
+      pulling = false;
+      startY = 0;
+      pullDist = 0;
+
+      if (shouldRefresh) {
+        haptic();
+        indicator.style.height = '46px';
+        indicator.style.opacity = '1';
+        textEl.textContent = '🔄 Обновление...';
+        await loadOrders(true);
+      }
+      indicator.style.height = '0px';
+      indicator.style.opacity = '0';
+    };
+
+    document.addEventListener('touchend', finishPull, { passive: true });
+    document.addEventListener('touchcancel', finishPull, { passive: true });
+  })();
 
   function pickSource(val) {
     formSource = val === 'Offline' ? 'Offline' : 'Авито';
@@ -1586,6 +1877,7 @@
       closeModal();
       renderOrders();
       renderStats();
+      renderProfile();
     } catch (e) {
       haptic('error');
       if (e.authError && !tgInitData) {
@@ -1650,6 +1942,7 @@
       closeModal();
       renderOrders();
       renderStats();
+      renderProfile();
       showToast(targetArchived ? '📦 Заказ перемещен в архив' : '↩️ Заказ возвращен из архива');
     } catch (e) {
       haptic('error');
@@ -1696,6 +1989,7 @@
       haptic('success');
       renderOrders();
       renderStats();
+      renderProfile();
       showToast('📦 Заказ перемещен в архив');
     } catch (e) {
       haptic('error');
@@ -1716,6 +2010,7 @@
         closeModal();
         renderOrders();
         renderStats();
+        renderProfile();
         showToast('🗑 Заказ удален');
       } catch (e) {
         haptic('error');
@@ -1736,7 +2031,7 @@
 
   if (tgInitData || savedPin) {
     showAppShell();
-    loadOrders();
+    loadOrders(false);
   } else {
     showPinScreen('');
     checkAppUpdate();
