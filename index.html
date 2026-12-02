@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
   <title>Вяжет Мама — Заказы</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/jpeg" href="./icon.jpg">
@@ -83,7 +85,6 @@
 
     #appShell { padding-bottom: 92px; }
 
-    /* Экран входа по PIN */
     .pin-screen {
       min-height: 100vh;
       display: flex;
@@ -203,8 +204,15 @@
       flex-shrink: 0;
     }
 
+    .search-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
     .search-input {
-      width: 100%;
+      flex: 1;
+      min-width: 0;
       padding: 9px 12px;
       border-radius: 11px;
       border: 1px solid var(--border);
@@ -212,10 +220,27 @@
       color: var(--text);
       font-size: 15px;
       outline: none;
-      margin-bottom: 8px;
     }
     .search-input::placeholder { color: var(--hint); }
     .search-input:focus { border-color: var(--btn); }
+
+    .sort-btn {
+      border: 1px solid var(--border);
+      background: var(--card-bg);
+      color: var(--text);
+      padding: 0 11px;
+      border-radius: 11px;
+      font-size: 12.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .sort-btn.active {
+      border-color: var(--btn);
+      background: var(--btn);
+      color: var(--btn-text);
+    }
 
     .filters {
       display: flex;
@@ -228,9 +253,9 @@
       border: 1px solid var(--border);
       background: var(--card-bg);
       color: var(--text);
-      padding: 7px 8px;
+      padding: 7px 6px;
       border-radius: 20px;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 600;
       white-space: nowrap;
       cursor: pointer;
@@ -240,6 +265,12 @@
       border-color: var(--btn);
       background: var(--btn);
       color: var(--btn-text);
+    }
+
+    .chip-cnt {
+      opacity: 0.78;
+      font-weight: 700;
+      margin-left: 2px;
     }
 
     .container { padding: 12px 14px; }
@@ -303,18 +334,30 @@
 
     .src-tag { background: var(--sec-bg); color: var(--text); }
 
-    .card-archive-btn {
-      margin-left: auto;
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 9px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .mini-action-btn {
       border: 1px solid var(--border);
       background: var(--sec-bg);
       color: var(--text);
       font-size: 12px;
       font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 8px;
+      padding: 5px 10px;
+      border-radius: 9px;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
     }
-    .card-archive-btn:active { transform: scale(0.96); }
+    .mini-action-btn:active { transform: scale(0.96); }
+    .mini-action-btn.right { margin-left: auto; }
 
     @media (prefers-color-scheme: dark) {
       .st-new, .pay-pre { color: #f2c96b; }
@@ -344,6 +387,43 @@
     }
     .fab:active { transform: scale(0.97); }
 
+    .period-bar {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .period-range {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px;
+    }
+
+    .period-range label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--hint);
+      margin-bottom: 4px;
+    }
+
+    .period-range input {
+      width: 100%;
+      padding: 8px 9px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--sec-bg);
+      color: var(--text);
+      font-size: 13.5px;
+      font-family: inherit;
+      outline: none;
+    }
+
     .stats-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -362,17 +442,21 @@
     }
     .stat-box.wide { grid-column: span 2; }
     .stat-label { font-size: 12px; color: var(--hint); margin-bottom: 4px; font-weight: 600; }
-    .stat-val { font-size: 21px; font-weight: 800; }
+    .stat-val { font-size: 20px; font-weight: 800; }
     .stat-sub { font-size: 12px; color: var(--hint); margin-top: 2px; }
 
     .stat-row {
       display: flex;
       justify-content: space-between;
+      align-items: center;
       padding: 9px 0;
       border-bottom: 1px solid var(--border);
       font-size: 14px;
+      gap: 8px;
     }
     .stat-row:last-child { border-bottom: none; }
+    .stat-row.clickable { cursor: pointer; }
+    .stat-row.clickable:active { opacity: 0.7; }
 
     .empty {
       background: var(--card-bg);
@@ -437,6 +521,19 @@
     }
     .field input:focus, .field textarea:focus { border-color: var(--btn); }
     .field textarea { min-height: 68px; resize: vertical; }
+
+    .field-hint {
+      font-size: 12px;
+      color: var(--hint);
+      margin-top: 5px;
+      font-weight: 600;
+    }
+
+    .contact-quick {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+    }
 
     .pill-group {
       display: grid;
@@ -531,6 +628,16 @@
       font-weight: 600;
       margin-bottom: 12px;
     }
+
+    .ver-footer {
+      text-align: center;
+      margin-top: 12px;
+    }
+    .ver-text {
+      font-size: 12px;
+      color: var(--hint);
+      margin-top: 6px;
+    }
   </style>
 </head>
 <body>
@@ -553,15 +660,18 @@
         <button class="tab-btn active" id="tabOrders" onclick="switchTab('orders')">📋 Заказы</button>
         <button class="tab-btn" id="tabStats" onclick="switchTab('stats')">📊 Статистика</button>
       </div>
-      <button class="icon-btn" id="refreshBtn" onclick="loadOrders()" title="Обновить">🔄</button>
+      <button class="icon-btn" id="refreshBtn" onclick="loadOrders()" title="Обновить список">🔄</button>
       <button class="icon-btn" id="logoutBtn" style="display:none;" onclick="logout()" title="Выйти">🚪</button>
     </div>
     <div id="ordersControls">
-      <input type="search" id="searchInput" class="search-input" placeholder="🔍 Поиск по клиенту или заказу..." oninput="renderOrders()">
+      <div class="search-row">
+        <input type="search" id="searchInput" class="search-input" placeholder="🔍 Поиск по клиенту, заказу, контакту..." oninput="renderOrders()">
+        <button type="button" id="sortBtn" class="sort-btn" onclick="toggleSort()">🕒 Новые</button>
+      </div>
       <div class="filters" id="filterBar">
-        <button class="chip active" data-filter="avito" onclick="setFilter('avito')">Заказы Авито</button>
-        <button class="chip" data-filter="offline" onclick="setFilter('offline')">Offline Заказы</button>
-        <button class="chip" data-filter="archive" onclick="setFilter('archive')">📦 Архив</button>
+        <button class="chip active" data-filter="avito" onclick="setFilter('avito')">Авито <span class="chip-cnt" id="cntAvito"></span></button>
+        <button class="chip" data-filter="offline" onclick="setFilter('offline')">Offline <span class="chip-cnt" id="cntOffline"></span></button>
+        <button class="chip" data-filter="archive" onclick="setFilter('archive')">📦 Архив <span class="chip-cnt" id="cntArchive"></span></button>
       </div>
     </div>
   </div>
@@ -596,13 +706,26 @@
     </div>
 
     <div class="field">
+      <label>Контакт клиента (необязательно)</label>
+      <div class="pill-group" id="contactTypePills" style="margin-bottom:6px;">
+        <button type="button" class="pill" data-val="Авито" onclick="pickContactType('Авито')">💬 Ссылка Авито</button>
+        <button type="button" class="pill" data-val="Телефон" onclick="pickContactType('Телефон')">📞 Телефон</button>
+      </div>
+      <input type="url" id="fContact" placeholder="https://www.avito.ru/profile/messenger/..." oninput="updateContactQuickBtns()">
+      <div class="contact-quick" id="contactQuickBtns" style="display:none;">
+        <button type="button" class="mini-action-btn" id="btnOpenModalContact" onclick="openModalContact()">Открыть</button>
+        <button type="button" class="mini-action-btn" onclick="copyModalContact()">📋 Скопировать</button>
+      </div>
+    </div>
+
+    <div class="field">
       <label>Что в заказе</label>
       <textarea id="fOrder" placeholder="Описание заказа..."></textarea>
     </div>
 
     <div class="field">
-      <label>Стоимость</label>
-      <input type="number" inputmode="decimal" id="fPrice" placeholder="3500">
+      <label>Стоимость (₽)</label>
+      <input type="number" inputmode="decimal" id="fPrice" placeholder="3500" oninput="updatePrepaidHint()">
     </div>
 
     <div class="field">
@@ -629,6 +752,12 @@
       </div>
     </div>
 
+    <div class="field" id="prepaidField" style="display:none;">
+      <label>Сумма предоплаты (₽)</label>
+      <input type="number" inputmode="decimal" id="fPrepaid" placeholder="Например: 1500" oninput="updatePrepaidHint()">
+      <div class="field-hint" id="prepaidHint"></div>
+    </div>
+
     <button class="btn-primary" id="saveBtn" onclick="saveOrder()">Сохранить</button>
     <button class="btn-secondary" id="archiveBtn" style="display:none;" onclick="toggleArchive()"></button>
     <button class="btn-danger" id="deleteBtn" style="display:none;" onclick="deleteOrder()">🗑 Удалить заказ</button>
@@ -638,11 +767,43 @@
 <div class="toast" id="toast"></div>
 
 <script>
+  const APP_VERSION = '2.1';
   const API_URL = 'https://script.google.com/macros/s/AKfycbx-jQpV7ffRAN0g0BZ3kiA-15EMfrnAiMm89WNoiwVdb0aUlovO3NPmUmKbtzGbK1ppzg/exec';
   const PIN_STORAGE_KEY = 'orders_app_pin_v1';
+  const SORT_STORAGE_KEY = 'orders_app_sort_v1';
 
   if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
+    navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => {});
+  }
+
+  async function forceReloadApp(manual) {
+    if (manual) showToast('Обновление интерфейса...');
+    try {
+      if ('caches' in window) {
+        const keys = await caches.keys();
+        await Promise.all(keys.map(k => caches.delete(k)));
+      }
+      if ('serviceWorker' in navigator) {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(regs.map(r => r.unregister()));
+      }
+    } catch (e) {}
+    const cleanUrl = window.location.origin + window.location.pathname + '?v=' + Date.now();
+    window.location.replace(cleanUrl);
+  }
+
+  async function checkAppUpdate() {
+    try {
+      const res = await fetch('./index.html?chk=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) return;
+      const html = await res.text();
+      const m = html.match(/const APP_VERSION = '([^']+)'/);
+      if (m && m[1] && m[1] !== APP_VERSION) {
+        if (sessionStorage.getItem('upd_tried') === m[1]) return;
+        sessionStorage.setItem('upd_tried', m[1]);
+        forceReloadApp(false);
+      }
+    } catch (e) {}
   }
 
   const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
@@ -657,14 +818,28 @@
     } catch (e) {}
   }
 
+  function pad2(n) { return String(n).padStart(2, '0'); }
+  function toLocalIso(d) { return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; }
+
+  const nowDate = new Date();
   let savedPin = localStorage.getItem(PIN_STORAGE_KEY) || '';
   let orders = [];
   let currentTab = 'orders';
   let currentFilter = 'avito';
+  let currentSort = localStorage.getItem(SORT_STORAGE_KEY) === 'deadline' ? 'deadline' : 'newest';
+  let statsPeriod = 'this_month';
+  let statsFrom = `${nowDate.getFullYear()}-${pad2(nowDate.getMonth() + 1)}-01`;
+  let statsTo = toLocalIso(nowDate);
   let editingOrder = null;
   let formSource = 'Авито';
+  let formContactType = 'Авито';
   let formStatus = 'Принят';
   let formPay = 'Не оплачен';
+
+  const MONTH_NAMES = [
+    'Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь',
+    'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'
+  ];
 
   const STATUS_META = {
     'Принят':    { emoji: '🟡', cls: 'st-new' },
@@ -701,6 +876,53 @@
     return (Math.round(n * 100) / 100).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ₽';
   }
 
+  function getOrderIsoDate(o) {
+    if (o.createdIso) return o.createdIso;
+    const m = String(o.createdAt || '').match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})/);
+    return m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : '';
+  }
+
+  function normalizeAvitoUrl(raw) {
+    const s = String(raw || '').trim();
+    if (!s) return '';
+    return /^https?:\/\//i.test(s) ? s : 'https://' + s;
+  }
+
+  function normalizePhoneHref(raw) {
+    const cleaned = String(raw || '').replace(/[^\d+]/g, '');
+    return cleaned ? 'tel:' + cleaned : '';
+  }
+
+  function launchContact(type, value) {
+    const val = String(value || '').trim();
+    if (!val) return;
+    if (type === 'Телефон') {
+      const href = normalizePhoneHref(val);
+      if (href) window.location.href = href;
+    } else {
+      const url = normalizeAvitoUrl(val);
+      if (!url) return;
+      if (tg && tgInitData && tg.openLink) tg.openLink(url);
+      else window.open(url, '_blank', 'noopener');
+    }
+  }
+
+  async function copyText(text) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        showToast('📋 Контакт скопирован');
+        return;
+      }
+    } catch (e) {}
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); showToast('📋 Контакт скопирован'); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+
   let toastTimer = null;
   function showToast(msg) {
     const el = document.getElementById('toast');
@@ -729,6 +951,7 @@
     document.getElementById('pinScreen').style.display = 'none';
     document.getElementById('appShell').style.display = 'block';
     document.getElementById('logoutBtn').style.display = tgInitData ? 'none' : 'flex';
+    updateSortBtn();
   }
 
   async function apiCall(action, payload, overridePin) {
@@ -799,6 +1022,7 @@
     const btn = document.getElementById('refreshBtn');
     btn.style.opacity = '0.5';
     showError('');
+    checkAppUpdate();
     if (orders.length === 0) {
       document.getElementById('ordersView').innerHTML = '<div class="empty">Загрузка заказов...</div>';
     }
@@ -840,6 +1064,39 @@
     renderOrders();
   }
 
+  function updateSortBtn() {
+    const btn = document.getElementById('sortBtn');
+    if (!btn) return;
+    if (currentSort === 'deadline') {
+      btn.textContent = '⏳ По сроку';
+      btn.classList.add('active');
+    } else {
+      btn.textContent = '🕒 Новые';
+      btn.classList.remove('active');
+    }
+  }
+
+  function toggleSort() {
+    currentSort = currentSort === 'newest' ? 'deadline' : 'newest';
+    localStorage.setItem(SORT_STORAGE_KEY, currentSort);
+    haptic();
+    updateSortBtn();
+    renderOrders();
+    showToast(currentSort === 'deadline' ? 'Сортировка: сначала ближайшие сроки' : 'Сортировка: сначала новые');
+  }
+
+  function updateTabCounters() {
+    let avito = 0, offline = 0, archive = 0;
+    orders.forEach(o => {
+      if (o.archived) archive++;
+      else if (o.source === 'Offline') offline++;
+      else avito++;
+    });
+    document.getElementById('cntAvito').textContent = `(${avito})`;
+    document.getElementById('cntOffline').textContent = `(${offline})`;
+    document.getElementById('cntArchive').textContent = `(${archive})`;
+  }
+
   function getDeadlineBadge(o) {
     if (!o.deadline) return '';
     const isClosed = o.status === 'Доставлен' || o.status === 'Отправлен';
@@ -856,7 +1113,27 @@
     return `<span class="badge dl-norm">⏳ ${esc(o.deadline)}</span>`;
   }
 
+  function getPayBadgeHtml(o) {
+    const py = PAY_META[o.payment] || PAY_META['Не оплачен'];
+    if (o.payment === 'Предоплата' && Number(o.prepaid) > 0) {
+      const price = Number(o.price) || 0;
+      const prep = Number(o.prepaid) || 0;
+      const rest = Math.max(0, price - prep);
+      return `<span class="badge ${py.cls}">${py.emoji} Внесено ${fmtMoney(prep)}${rest > 0 ? ` · долг ${fmtMoney(rest)}` : ''}</span>`;
+    }
+    return `<span class="badge ${py.cls}">${py.emoji} ${esc(o.payment)}</span>`;
+  }
+
+  function openCardContact(ev, row) {
+    ev.stopPropagation();
+    const o = orders.find(item => item.row === row);
+    if (!o || !o.contact) return;
+    haptic();
+    launchContact(o.contactType || 'Авито', o.contact);
+  }
+
   function renderOrders() {
+    updateTabCounters();
     const q = document.getElementById('searchInput').value.trim().toLowerCase();
     const list = orders.filter(o => {
       const src = o.source === 'Offline' ? 'Offline' : 'Авито';
@@ -867,11 +1144,27 @@
       if (currentFilter === 'offline' && (isArch || src !== 'Offline')) return false;
 
       if (q) {
-        const hay = (o.client + ' ' + o.order + ' #' + o.num).toLowerCase();
+        const hay = (o.client + ' ' + o.order + ' ' + (o.contact || '') + ' #' + o.num).toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
     });
+
+    if (currentSort === 'deadline') {
+      list.sort((a, b) => {
+        const aClosed = a.status === 'Доставлен' || a.status === 'Отправлен';
+        const bClosed = b.status === 'Доставлен' || b.status === 'Отправлен';
+        if (aClosed !== bClosed) return aClosed ? 1 : -1;
+        const aHas = a.diffDays !== null && a.diffDays !== undefined;
+        const bHas = b.diffDays !== null && b.diffDays !== undefined;
+        if (aHas && bHas) {
+          if (a.diffDays !== b.diffDays) return a.diffDays - b.diffDays;
+        } else if (aHas !== bHas) {
+          return aHas ? -1 : 1;
+        }
+        return b.row - a.row;
+      });
+    }
 
     const box = document.getElementById('ordersView');
     if (list.length === 0) {
@@ -886,13 +1179,19 @@
 
     box.innerHTML = list.map(o => {
       const st = STATUS_META[o.status] || STATUS_META['Принят'];
-      const py = PAY_META[o.payment] || PAY_META['Не оплачен'];
       const src = o.source === 'Offline' ? 'Offline' : 'Авито';
       const srcBadge = currentFilter === 'archive'
         ? `<span class="badge src-tag">${src === 'Offline' ? '🏠 Offline' : '🛍 Авито'}</span>`
         : '';
+
+      const contactBtn = o.contact
+        ? `<button type="button" class="mini-action-btn" onclick="openCardContact(event, ${o.row})">${o.contactType === 'Телефон' ? `📞 ${esc(o.contact)}` : '💬 Диалог Авито'}</button>`
+        : '';
       const archiveBtn = (!o.archived && o.status === 'Доставлен')
-        ? `<button type="button" class="card-archive-btn" onclick="quickArchive(event, ${o.row})">📦 В архив</button>`
+        ? `<button type="button" class="mini-action-btn right" onclick="quickArchive(event, ${o.row})">📦 В архив</button>`
+        : '';
+      const actionsRow = (contactBtn || archiveBtn)
+        ? `<div class="card-actions">${contactBtn}${archiveBtn}</div>`
         : '';
 
       return `
@@ -905,29 +1204,97 @@
           <div class="badges">
             ${srcBadge}
             <span class="badge ${st.cls}">${st.emoji} ${esc(o.status)}</span>
-            <span class="badge ${py.cls}">${py.emoji} ${esc(o.payment)}</span>
+            ${getPayBadgeHtml(o)}
             ${getDeadlineBadge(o)}
-            ${archiveBtn}
           </div>
+          ${actionsRow}
         </div>
       `;
     }).join('');
   }
 
+  function setStatsPeriod(p) {
+    statsPeriod = p;
+    haptic();
+    renderStats();
+  }
+
+  function updateCustomStatsRange() {
+    const f = document.getElementById('stFrom');
+    const t = document.getElementById('stTo');
+    if (f) statsFrom = f.value;
+    if (t) statsTo = t.value;
+    renderStats();
+  }
+
+  function selectMonthInStats(ym) {
+    const parts = ym.split('-').map(Number);
+    if (parts.length !== 2) return;
+    const lastDay = new Date(parts[0], parts[1], 0).getDate();
+    statsPeriod = 'custom';
+    statsFrom = `${ym}-01`;
+    statsTo = `${ym}-${pad2(lastDay)}`;
+    haptic();
+    renderStats();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function formatMonthLabel(ym) {
+    const parts = ym.split('-').map(Number);
+    if (parts.length !== 2) return ym;
+    return `${MONTH_NAMES[parts[1] - 1] || parts[1]} ${parts[0]}`;
+  }
+
   function renderStats() {
-    let totalSum = 0, paidSum = 0, preSum = 0, unpaidSum = 0;
-    let paidCnt = 0, preCnt = 0, unpaidCnt = 0;
+    const today = new Date();
+    const curYm = `${today.getFullYear()}-${pad2(today.getMonth() + 1)}`;
+    const prevDate = new Date(today.getFullYear(), today.getMonth() - 1, 1);
+    const prevYm = `${prevDate.getFullYear()}-${pad2(prevDate.getMonth() + 1)}`;
+
+    const filtered = orders.filter(o => {
+      if (statsPeriod === 'all') return true;
+      const iso = getOrderIsoDate(o);
+      if (!iso) return false;
+      if (statsPeriod === 'this_month') return iso.startsWith(curYm);
+      if (statsPeriod === 'prev_month') return iso.startsWith(prevYm);
+      if (statsPeriod === 'custom') {
+        if (statsFrom && iso < statsFrom) return false;
+        if (statsTo && iso > statsTo) return false;
+        return true;
+      }
+      return true;
+    });
+
+    let totalSum = 0, receivedSum = 0, remainSum = 0;
+    let paidCnt = 0, paidSum = 0;
+    let preCnt = 0, preRecSum = 0, preRestSum = 0;
+    let unpaidCnt = 0, unpaidSum = 0;
     let urgentCnt = 0;
     let avitoCnt = 0, offlineCnt = 0, archiveCnt = 0;
     const byStatus = { 'Принят': 0, 'В работе': 0, 'Отправлен': 0, 'Доставлен': 0 };
 
-    orders.forEach(o => {
+    filtered.forEach(o => {
       const amt = Number(o.price) || 0;
       totalSum += amt;
       if (byStatus[o.status] !== undefined) byStatus[o.status]++;
-      if (o.payment === 'Оплачен') { paidCnt++; paidSum += amt; }
-      else if (o.payment === 'Предоплата') { preCnt++; preSum += amt; }
-      else { unpaidCnt++; unpaidSum += amt; }
+
+      if (o.payment === 'Оплачен') {
+        paidCnt++;
+        paidSum += amt;
+        receivedSum += amt;
+      } else if (o.payment === 'Предоплата') {
+        const prep = Number(o.prepaid) || 0;
+        const rest = Math.max(0, amt - prep);
+        preCnt++;
+        preRecSum += prep;
+        preRestSum += rest;
+        receivedSum += prep;
+        remainSum += rest;
+      } else {
+        unpaidCnt++;
+        unpaidSum += amt;
+        remainSum += amt;
+      }
 
       if (o.archived) archiveCnt++;
       if (o.source === 'Offline') offlineCnt++;
@@ -938,43 +1305,113 @@
       }
     });
 
+    const monthlyMap = {};
+    orders.forEach(o => {
+      const iso = getOrderIsoDate(o);
+      const ym = iso ? iso.slice(0, 7) : '';
+      if (!ym) return;
+      if (!monthlyMap[ym]) monthlyMap[ym] = { cnt: 0, total: 0, received: 0 };
+      const amt = Number(o.price) || 0;
+      monthlyMap[ym].cnt++;
+      monthlyMap[ym].total += amt;
+      if (o.payment === 'Оплачен') monthlyMap[ym].received += amt;
+      else if (o.payment === 'Предоплата') monthlyMap[ym].received += (Number(o.prepaid) || 0);
+    });
+    const monthlyKeys = Object.keys(monthlyMap).sort().reverse();
+
+    const periodLabelMap = {
+      this_month: formatMonthLabel(curYm),
+      prev_month: formatMonthLabel(prevYm),
+      all: 'За всё время',
+      custom: `${statsFrom || '…'} — ${statsTo || '…'}`
+    };
+
+    const customInputsHtml = statsPeriod === 'custom' ? `
+      <div class="period-range">
+        <div>
+          <label>С даты</label>
+          <input type="date" id="stFrom" value="${esc(statsFrom)}" onchange="updateCustomStatsRange()">
+        </div>
+        <div>
+          <label>По дату</label>
+          <input type="date" id="stTo" value="${esc(statsTo)}" onchange="updateCustomStatsRange()">
+        </div>
+      </div>
+    ` : '';
+
+    const monthsHtml = monthlyKeys.length > 0 ? `
+      <div class="card" style="cursor:default;">
+        <div style="font-weight:800;margin-bottom:4px;">📅 По месяцам</div>
+        <div style="font-size:12px;color:var(--hint);margin-bottom:6px;">Нажмите на месяц, чтобы открыть его статистику</div>
+        ${monthlyKeys.map(ym => {
+          const m = monthlyMap[ym];
+          return `
+            <div class="stat-row clickable" onclick="selectMonthInStats('${ym}')">
+              <span><b>${esc(formatMonthLabel(ym))}</b> · ${m.cnt} шт.</span>
+              <span style="text-align:right;">
+                <b>${fmtMoney(m.total)}</b>
+                <div style="font-size:11px;color:var(--ok);">получено ${fmtMoney(m.received)}</div>
+              </span>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    ` : '';
+
     document.getElementById('statsView').innerHTML = `
+      <div class="period-bar">
+        <button class="chip ${statsPeriod === 'this_month' ? 'active' : ''}" onclick="setStatsPeriod('this_month')">Этот мес.</button>
+        <button class="chip ${statsPeriod === 'prev_month' ? 'active' : ''}" onclick="setStatsPeriod('prev_month')">Прошлый</button>
+        <button class="chip ${statsPeriod === 'all' ? 'active' : ''}" onclick="setStatsPeriod('all')">Всё время</button>
+        <button class="chip ${statsPeriod === 'custom' ? 'active' : ''}" onclick="setStatsPeriod('custom')">Период</button>
+      </div>
+      ${customInputsHtml}
+
       <div class="stats-grid">
         <div class="stat-box wide">
-          <div class="stat-label">Общая сумма заказов (${orders.length} шт.)</div>
+          <div class="stat-label">${esc(periodLabelMap[statsPeriod])} · заказов: ${filtered.length}</div>
           <div class="stat-val">${fmtMoney(totalSum)}</div>
           ${urgentCnt > 0 ? `<div class="stat-sub" style="color:var(--danger);font-weight:700;">⏰ Срочных / просроченных: ${urgentCnt}</div>` : ''}
         </div>
         <div class="stat-box">
-          <div class="stat-label">✅ Оплачено</div>
-          <div class="stat-val" style="color:var(--ok);">${fmtMoney(paidSum)}</div>
-          <div class="stat-sub">${paidCnt} заказ(ов)</div>
+          <div class="stat-label">💰 Получено (факт)</div>
+          <div class="stat-val" style="color:var(--ok);">${fmtMoney(receivedSum)}</div>
+          <div class="stat-sub">оплата + предопл.</div>
         </div>
         <div class="stat-box">
-          <div class="stat-label">🌗 Предоплата</div>
-          <div class="stat-val" style="color:var(--warn);">${fmtMoney(preSum)}</div>
-          <div class="stat-sub">${preCnt} заказ(ов)</div>
-        </div>
-        <div class="stat-box wide">
-          <div class="stat-label">❌ Не оплачено</div>
-          <div class="stat-val" style="color:var(--danger);">${fmtMoney(unpaidSum)}</div>
-          <div class="stat-sub">${unpaidCnt} заказ(ов)</div>
+          <div class="stat-label">⏳ Остаток долга</div>
+          <div class="stat-val" style="color:var(--danger);">${fmtMoney(remainSum)}</div>
+          <div class="stat-sub">к получению</div>
         </div>
       </div>
 
       <div class="card" style="cursor:default;">
-        <div style="font-weight:800;margin-bottom:6px;">По источникам</div>
+        <div style="font-weight:800;margin-bottom:6px;">По оплате</div>
+        <div class="stat-row"><span>✅ Оплачено полностью (${paidCnt})</span><b style="color:var(--ok);">${fmtMoney(paidSum)}</b></div>
+        <div class="stat-row">
+          <span>🌗 Предоплата (${preCnt})</span>
+          <span style="text-align:right;">
+            <b style="color:var(--warn);">${fmtMoney(preRecSum)}</b>
+            <div style="font-size:11px;color:var(--hint);">долг ${fmtMoney(preRestSum)}</div>
+          </span>
+        </div>
+        <div class="stat-row"><span>❌ Не оплачено (${unpaidCnt})</span><b style="color:var(--danger);">${fmtMoney(unpaidSum)}</b></div>
+      </div>
+
+      <div class="card" style="cursor:default;">
+        <div style="font-weight:800;margin-bottom:6px;">По источникам и статусам</div>
         <div class="stat-row"><span>🛍 Заказы Авито</span><b>${avitoCnt}</b></div>
         <div class="stat-row"><span>🏠 Offline Заказы</span><b>${offlineCnt}</b></div>
         <div class="stat-row"><span>📦 В архиве</span><b>${archiveCnt}</b></div>
+        <div class="stat-row"><span>🟡 Принят / 🔵 В работе</span><b>${byStatus['Принят']} / ${byStatus['В работе']}</b></div>
+        <div class="stat-row"><span>🟠 Отправлен / 🟢 Доставлен</span><b>${byStatus['Отправлен']} / ${byStatus['Доставлен']}</b></div>
       </div>
 
-      <div class="card" style="cursor:default;">
-        <div style="font-weight:800;margin-bottom:6px;">По статусам</div>
-        <div class="stat-row"><span>🟡 Принят</span><b>${byStatus['Принят']}</b></div>
-        <div class="stat-row"><span>🔵 В работе</span><b>${byStatus['В работе']}</b></div>
-        <div class="stat-row"><span>🟠 Отправлен</span><b>${byStatus['Отправлен']}</b></div>
-        <div class="stat-row"><span>🟢 Доставлен</span><b>${byStatus['Доставлен']}</b></div>
+      ${monthsHtml}
+
+      <div class="ver-footer">
+        <button type="button" class="btn-secondary" onclick="forceReloadApp(true)">🔄 Обновить интерфейс (сбросить кэш)</button>
+        <div class="ver-text">Версия интерфейса: ${APP_VERSION}</div>
       </div>
     `;
   }
@@ -985,6 +1422,44 @@
     document.querySelectorAll('#sourcePills .pill').forEach(p => {
       p.classList.toggle('selected', p.dataset.val === formSource);
     });
+  }
+
+  function pickContactType(val) {
+    formContactType = val === 'Телефон' ? 'Телефон' : 'Авито';
+    haptic();
+    document.querySelectorAll('#contactTypePills .pill').forEach(p => {
+      p.classList.toggle('selected', p.dataset.val === formContactType);
+    });
+    const inp = document.getElementById('fContact');
+    if (formContactType === 'Телефон') {
+      inp.type = 'tel';
+      inp.placeholder = '+7 (999) 123-45-67';
+    } else {
+      inp.type = 'url';
+      inp.placeholder = 'https://www.avito.ru/profile/messenger/...';
+    }
+    updateContactQuickBtns();
+  }
+
+  function updateContactQuickBtns() {
+    const val = document.getElementById('fContact').value.trim();
+    const box = document.getElementById('contactQuickBtns');
+    const openBtn = document.getElementById('btnOpenModalContact');
+    if (!val) {
+      box.style.display = 'none';
+      return;
+    }
+    box.style.display = 'flex';
+    openBtn.textContent = formContactType === 'Телефон' ? '📞 Позвонить' : '💬 Открыть Авито';
+  }
+
+  function openModalContact() {
+    launchContact(formContactType, document.getElementById('fContact').value);
+  }
+
+  function copyModalContact() {
+    const val = document.getElementById('fContact').value.trim();
+    if (val) copyText(val);
   }
 
   function updateArchiveBtn() {
@@ -1013,12 +1488,30 @@
     updateArchiveBtn();
   }
 
+  function updatePrepaidHint() {
+    const hint = document.getElementById('prepaidHint');
+    if (formPay !== 'Предоплата') {
+      hint.textContent = '';
+      return;
+    }
+    const price = Number(document.getElementById('fPrice').value) || 0;
+    const prep = Number(document.getElementById('fPrepaid').value) || 0;
+    if (price > 0 && prep > 0) {
+      const rest = Math.max(0, price - prep);
+      hint.textContent = rest > 0 ? `Остаток к доплате: ${fmtMoney(rest)}` : 'Сумма покрывает весь заказ';
+    } else {
+      hint.textContent = 'Укажите, сколько уже внесено — остаток посчитается сам';
+    }
+  }
+
   function pickPay(val) {
     formPay = val;
     haptic();
     document.querySelectorAll('#payPills .pill').forEach(p => {
       p.classList.toggle('selected', p.dataset.val === val);
     });
+    document.getElementById('prepaidField').style.display = val === 'Предоплата' ? 'block' : 'none';
+    updatePrepaidHint();
   }
 
   function openModal(row) {
@@ -1029,11 +1522,17 @@
     document.getElementById('fOrder').value = editingOrder ? editingOrder.order : '';
     document.getElementById('fPrice').value = editingOrder ? editingOrder.price : '';
     document.getElementById('fDeadline').value = editingOrder ? editingOrder.deadlineIso : '';
+    document.getElementById('fPrepaid').value = (editingOrder && Number(editingOrder.prepaid) > 0) ? editingOrder.prepaid : '';
+    document.getElementById('fContact').value = editingOrder ? (editingOrder.contact || '') : '';
+
     const defaultSource = currentFilter === 'offline' ? 'Offline' : 'Авито';
-    pickSource(editingOrder ? (editingOrder.source || 'Авито') : defaultSource);
+    const src = editingOrder ? (editingOrder.source || 'Авито') : defaultSource;
+    pickSource(src);
+    pickContactType(editingOrder && editingOrder.contact ? (editingOrder.contactType || 'Авито') : (src === 'Offline' ? 'Телефон' : 'Авито'));
     pickStatus(editingOrder ? editingOrder.status : 'Принят');
     pickPay(editingOrder ? editingOrder.payment : 'Не оплачен');
     updateArchiveBtn();
+    updateContactQuickBtns();
     document.getElementById('deleteBtn').style.display = editingOrder ? 'block' : 'none';
     document.getElementById('modalBackdrop').classList.add('open');
   }
@@ -1047,6 +1546,8 @@
     const order = document.getElementById('fOrder').value.trim();
     const price = document.getElementById('fPrice').value.trim();
     const deadlineIso = document.getElementById('fDeadline').value;
+    const prepaid = formPay === 'Предоплата' ? document.getElementById('fPrepaid').value.trim() : '';
+    const contact = document.getElementById('fContact').value.trim();
 
     if (!client || !order) {
       haptic('error');
@@ -1065,8 +1566,11 @@
         price,
         status: formStatus,
         payment: formPay,
+        prepaid,
         deadlineIso,
         source: formSource,
+        contactType: formContactType,
+        contact,
         archived: editingOrder ? (Boolean(editingOrder.archived) && formStatus === 'Доставлен') : false
       };
       if (editingOrder) {
@@ -1113,6 +1617,8 @@
     const order = document.getElementById('fOrder').value.trim();
     const price = document.getElementById('fPrice').value.trim();
     const deadlineIso = document.getElementById('fDeadline').value;
+    const prepaid = formPay === 'Предоплата' ? document.getElementById('fPrepaid').value.trim() : '';
+    const contact = document.getElementById('fContact').value.trim();
 
     if (!client || !order) {
       haptic('error');
@@ -1133,8 +1639,11 @@
         price,
         status: formStatus,
         payment: formPay,
+        prepaid,
         deadlineIso,
         source: formSource,
+        contactType: formContactType,
+        contact,
         archived: targetArchived
       });
       haptic('success');
@@ -1177,8 +1686,11 @@
         price: o.price,
         status: o.status,
         payment: o.payment,
+        prepaid: o.prepaid || '',
         deadlineIso: o.deadlineIso,
         source: o.source || 'Авито',
+        contactType: o.contactType || 'Авито',
+        contact: o.contact || '',
         archived: true
       });
       haptic('success');
@@ -1227,6 +1739,7 @@
     loadOrders();
   } else {
     showPinScreen('');
+    checkAppUpdate();
   }
 </script>
 </body>
