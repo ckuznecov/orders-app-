@@ -2272,4 +2272,28 @@
         showToast('🗑 Заказ удален');
       } catch (e) {
         haptic('error');
-        showToast(e.message
+        showToast(e.message);
+        renderOrders();
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '🗑 Удалить заказ';
+      }
+    };
+
+    if (tg && tgInitData && tg.showConfirm) {
+      tg.showConfirm(`Удалить заказ #${editingOrder.num} (${editingOrder.client})?`, ok => { if (ok) runDelete(); });
+    } else if (confirm(`Удалить заказ #${editingOrder.num} (${editingOrder.client})?`)) {
+      runDelete();
+    }
+  }
+
+  if (tgInitData || savedPin) {
+    showAppShell();
+    loadOrders(false);
+  } else {
+    showPinScreen('');
+    checkAppUpdate();
+  }
+</script>
+</body>
+</html>
