@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vyazhet-mama-v2';
+const CACHE_NAME = 'vyazhet-mama-v3';
 
 self.addEventListener('install', event => {
   self.skipWaiting();

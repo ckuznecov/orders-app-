@@ -49,10 +49,16 @@
       --ok-bg: rgba(30, 126, 69, 0.11);
       --warn: #A8640C;
       --warn-bg: rgba(217, 130, 24, 0.13);
+      --yarn: #8247B5;
+      --yarn-bg: rgba(130, 71, 181, 0.12);
       --info: #1C6AB3;
       --info-bg: rgba(28, 106, 179, 0.11);
+      --ready: #0E7C7B;
+      --ready-bg: rgba(14, 124, 123, 0.12);
       --sent: #C45A1C;
       --sent-bg: rgba(196, 90, 28, 0.12);
+      --cancel: #786D66;
+      --cancel-bg: rgba(120, 109, 102, 0.13);
       --danger: #C93B32;
       --danger-bg: rgba(201, 59, 50, 0.11);
 
@@ -99,10 +105,16 @@
         --ok-bg: rgba(92, 209, 134, 0.13);
         --warn: #F2BE54;
         --warn-bg: rgba(242, 190, 84, 0.14);
+        --yarn: #C59BFF;
+        --yarn-bg: rgba(197, 155, 255, 0.15);
         --info: #68B4F8;
         --info-bg: rgba(104, 180, 248, 0.14);
+        --ready: #4FD1C5;
+        --ready-bg: rgba(79, 209, 197, 0.14);
         --sent: #F59B56;
         --sent-bg: rgba(245, 155, 86, 0.14);
+        --cancel: #9C9189;
+        --cancel-bg: rgba(156, 145, 137, 0.15);
         --danger: #F27970;
         --danger-bg: rgba(242, 121, 112, 0.14);
       }
@@ -311,6 +323,52 @@
       color: var(--accent);
     }
 
+    /* Компактный фильтр по статусам */
+    .status-chips {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding-bottom: 1px;
+    }
+    .status-chips::-webkit-scrollbar { display: none; }
+    .status-chips:empty { display: none; margin-top: 0; }
+
+    .status-chip {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-sec);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.78125rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+      font-family: inherit;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+    }
+    .status-chip:active { transform: scale(0.95); }
+    .status-chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--btn-text);
+    }
+    .status-chip.active .dot {
+      color: var(--btn-text) !important;
+    }
+    .status-chip-cnt {
+      opacity: 0.7;
+      font-size: 0.9em;
+      font-variant-numeric: tabular-nums;
+    }
+    .status-chip.active .status-chip-cnt { opacity: 0.88; }
+
     .search-drawer {
       display: none;
       gap: 8px;
@@ -459,6 +517,11 @@
     .card:active { transform: scale(0.985); }
     .card.static { cursor: default; }
     .card.static:active { transform: none; }
+    .card.is-cancelled { opacity: 0.76; }
+    .card.is-cancelled .card-price {
+      color: var(--hint);
+      text-decoration: line-through;
+    }
 
     .card-top {
       display: flex;
@@ -534,10 +597,13 @@
       height: 6px;
     }
 
-    .st-new  { background: var(--warn-bg); color: var(--warn); }
-    .st-work { background: var(--info-bg); color: var(--info); }
-    .st-sent { background: var(--sent-bg); color: var(--sent); }
-    .st-done { background: var(--ok-bg);   color: var(--ok); }
+    .st-new    { background: var(--warn-bg);   color: var(--warn); }
+    .st-yarn   { background: var(--yarn-bg);   color: var(--yarn); }
+    .st-work   { background: var(--info-bg);   color: var(--info); }
+    .st-ready  { background: var(--ready-bg);  color: var(--ready); }
+    .st-sent   { background: var(--sent-bg);   color: var(--sent); }
+    .st-done   { background: var(--ok-bg);     color: var(--ok); }
+    .st-cancel { background: var(--cancel-bg); color: var(--cancel); }
 
     .pay-no  { background: var(--danger-bg); color: var(--danger); }
     .pay-pre { background: var(--warn-bg);   color: var(--warn); }
@@ -548,6 +614,20 @@
     .dl-over { background: var(--danger-bg); color: var(--danger); }
 
     .src-tag { background: var(--surface-2); color: var(--text-sec); }
+
+    .warn-strip {
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 11px;
+      background: var(--danger-bg);
+      color: var(--danger);
+      font-size: 0.78125rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      line-height: 1.35;
+    }
 
     .card-actions {
       display: flex;
@@ -939,6 +1019,10 @@
       font-variant-numeric: tabular-nums;
       margin-left: auto;
     }
+    .view-price.cancelled {
+      color: var(--hint);
+      text-decoration: line-through;
+    }
 
     .view-section {
       background: var(--surface);
@@ -982,6 +1066,17 @@
       word-break: break-all;
       margin-bottom: 10px;
       color: var(--text);
+    }
+
+    .view-quick-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .view-quick-stack .btn-primary,
+    .view-quick-stack .btn-ok,
+    .view-quick-stack .btn-secondary {
+      margin-top: 0;
     }
 
     /* Поля формы */
@@ -1044,6 +1139,9 @@
       cursor: pointer;
       text-align: left;
       transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .select-trigger.soft {
+      background: var(--surface-2);
     }
     .select-wrap.open .select-trigger {
       border-color: var(--accent);
@@ -1319,7 +1417,26 @@
       transition: transform 0.1s ease, opacity 0.15s ease;
     }
     .btn-primary:active { transform: scale(0.985); }
-    .btn-primary:disabled, .btn-secondary:disabled { opacity: 0.55; }
+    .btn-primary:disabled, .btn-secondary:disabled, .btn-ok:disabled, .btn-danger:disabled { opacity: 0.55; }
+
+    .btn-ok {
+      width: 100%;
+      border: 1px solid transparent;
+      background: var(--ok-bg);
+      color: var(--ok);
+      padding: 12.5px;
+      border-radius: 14px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+    .btn-ok:active { transform: scale(0.985); }
 
     .btn-secondary {
       width: 100%;
@@ -1415,6 +1532,7 @@
         <button type="button" id="sortBtn" class="tool-btn" onclick="toggleSort()" title="Сортировка" aria-label="Сортировка"></button>
         <button type="button" id="searchToggleBtn" class="tool-btn" onclick="toggleSearch()" title="Поиск" aria-label="Поиск"></button>
       </div>
+      <div class="status-chips" id="statusFilterBar"></div>
       <div class="search-drawer" id="searchDrawer">
         <div class="search-wrap">
           <span id="searchInnerIco"></span>
@@ -1555,6 +1673,8 @@
       <div class="field-hint" id="prepaidHint"></div>
     </div>
 
+    <div class="warn-strip" id="deliveredPayWarn" style="display:none;margin-top:0;margin-bottom:12px;"></div>
+
     <button class="btn-primary" id="saveBtn" onclick="saveOrder()">Сохранить</button>
     <button class="btn-secondary" id="archiveBtn" style="display:none;" onclick="toggleArchive()"></button>
     <button class="btn-danger" id="deleteBtn" style="display:none;" onclick="deleteOrder()"></button>
@@ -1594,7 +1714,7 @@
 <div class="toast" id="toast"></div>
 
 <script>
-  const APP_VERSION = '2.8';
+  const APP_VERSION = '2.9';
   const API_URL = 'https://script.google.com/macros/s/AKfycbx-jQpV7ffRAN0g0BZ3kiA-15EMfrnAiMm89WNoiwVdb0aUlovO3NPmUmKbtzGbK1ppzg/exec';
   const PIN_STORAGE_KEY = 'orders_app_pin_v1';
   const USER_STORAGE_KEY = 'orders_app_user_v1';
@@ -1631,7 +1751,8 @@
     chevronRight: '<path d="m9 18 6-6-6-6"/>',
     check: '<path d="M20 6 9 17l-5-5"/>',
     arrowDown: '<path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>',
-    arrowUp: '<path d="M12 19V5"/><path d="m5 12 7-7 7 7"/>'
+    arrowUp: '<path d="M12 19V5"/><path d="m5 12 7-7 7 7"/>',
+    arrowRight: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>'
   };
 
   function icon(name, cls) {
@@ -1725,6 +1846,14 @@
     return m ? `${m[3]}.${m[2]}.${m[1]}` : '';
   }
 
+  function confirmAction(message, onConfirm) {
+    if (tg && tgInitData && tg.showConfirm) {
+      tg.showConfirm(message, ok => { if (ok) onConfirm(); });
+    } else if (confirm(message)) {
+      onConfirm();
+    }
+  }
+
   const nowDate = new Date();
   let savedPin = localStorage.getItem(PIN_STORAGE_KEY) || '';
   let currentUserName = localStorage.getItem(USER_STORAGE_KEY) || getTgDisplayName() || 'Пользователь';
@@ -1735,9 +1864,11 @@
   let orders = [];
   let currentTab = 'orders';
   let currentFilter = 'avito';
+  let currentStatusFilter = 'all';
   let currentSort = localStorage.getItem(SORT_STORAGE_KEY) === 'deadline' ? 'deadline' : 'newest';
   let searchOpen = false;
   let isLoadingOrders = false;
+  let isQuickUpdating = false;
   let statsPeriod = 'this_month';
   let statsFrom = `${nowDate.getFullYear()}-${pad2(nowDate.getMonth() + 1)}-01`;
   let statsTo = toLocalIso(nowDate);
@@ -1775,13 +1906,24 @@
     'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'
   ];
 
-  const STATUS_LIST = ['Принят', 'В работе', 'Отправлен', 'Доставлен'];
+  const STATUS_LIST = [
+    'Принят',
+    'Ждёт пряжу',
+    'В работе',
+    'Готов',
+    'Отправлен',
+    'Доставлен',
+    'Отменён'
+  ];
 
   const STATUS_META = {
-    'Принят':    { cls: 'st-new',  color: 'var(--warn)' },
-    'В работе':  { cls: 'st-work', color: 'var(--info)' },
-    'Отправлен': { cls: 'st-sent', color: 'var(--sent)' },
-    'Доставлен': { cls: 'st-done', color: 'var(--ok)' }
+    'Принят':     { cls: 'st-new',    color: 'var(--warn)' },
+    'Ждёт пряжу': { cls: 'st-yarn',   color: 'var(--yarn)' },
+    'В работе':   { cls: 'st-work',   color: 'var(--info)' },
+    'Готов':      { cls: 'st-ready',  color: 'var(--ready)' },
+    'Отправлен':  { cls: 'st-sent',   color: 'var(--sent)' },
+    'Доставлен':  { cls: 'st-done',   color: 'var(--ok)' },
+    'Отменён':    { cls: 'st-cancel', color: 'var(--cancel)' }
   };
 
   const PAY_META = {
@@ -1790,12 +1932,45 @@
     'Оплачен':    { cls: 'pay-ok' }
   };
 
-  function isOrderClosed(status) {
-    return status === 'Отправлен' || status === 'Доставлен';
+  function isOrderCancelled(status) {
+    return status === 'Отменён';
+  }
+
+  function isDeadlineClosed(status) {
+    return status === 'Готов' || status === 'Отправлен' || status === 'Доставлен' || status === 'Отменён';
   }
 
   function canArchiveStatus(status) {
-    return status === 'Доставлен';
+    return status === 'Доставлен' || status === 'Отменён';
+  }
+
+  function getNextStatus(o) {
+    if (!o || o.archived) return null;
+    if (o.status === 'Принят' || o.status === 'Ждёт пряжу') return 'В работе';
+    if (o.status === 'В работе') return 'Готов';
+    if (o.status === 'Готов') return o.source === 'Offline' ? 'Доставлен' : 'Отправлен';
+    if (o.status === 'Отправлен') return 'Доставлен';
+    return null;
+  }
+
+  function getOrderDebt(o) {
+    if (!o || isOrderCancelled(o.status) || o.payment === 'Оплачен') return 0;
+    const price = Number(o.price) || 0;
+    if (o.payment === 'Предоплата') {
+      const prep = Number(o.prepaid) || 0;
+      return Math.max(0, price - prep);
+    }
+    return price;
+  }
+
+  function isDeliveredUnpaid(o) {
+    return Boolean(o && o.status === 'Доставлен' && o.payment !== 'Оплачен');
+  }
+
+  function getDeliveredUnpaidText(o) {
+    const debt = getOrderDebt(o);
+    if (debt > 0) return `Доставлен, но оплата не закрыта — долг ${fmtMoney(debt)}`;
+    return `Доставлен, но оплата не отмечена как «Оплачен»`;
   }
 
   const MALE_AVATAR_SVG = `
@@ -2022,16 +2197,17 @@
   }
 
   function logout() {
-    if (!confirm('Выйти из аккаунта на этом телефоне?')) return;
-    localStorage.removeItem(PIN_STORAGE_KEY);
-    localStorage.removeItem(USER_STORAGE_KEY);
-    savedPin = '';
-    orders = [];
-    closeCalendar();
-    closeViewModal();
-    closeModal();
-    switchTab('orders');
-    showPinScreen('');
+    confirmAction('Выйти из аккаунта на этом телефоне?', () => {
+      localStorage.removeItem(PIN_STORAGE_KEY);
+      localStorage.removeItem(USER_STORAGE_KEY);
+      savedPin = '';
+      orders = [];
+      closeCalendar();
+      closeViewModal();
+      closeModal();
+      switchTab('orders');
+      showPinScreen('');
+    });
   }
 
   async function loadOrders(fromPtr) {
@@ -2085,10 +2261,17 @@
 
   function setFilter(f) {
     currentFilter = f;
+    currentStatusFilter = 'all';
     haptic();
     document.querySelectorAll('#filterBar .seg-btn').forEach(c => {
       c.classList.toggle('active', c.dataset.filter === f);
     });
+    renderOrders();
+  }
+
+  function setStatusFilter(st) {
+    currentStatusFilter = st;
+    haptic();
     renderOrders();
   }
 
@@ -2127,9 +2310,50 @@
     document.getElementById('cntArchive').textContent = archive ? ` ${archive}` : '';
   }
 
+  function renderStatusFilterBar(tabOrders) {
+    const bar = document.getElementById('statusFilterBar');
+    if (!bar) return;
+
+    if (tabOrders.length === 0) {
+      currentStatusFilter = 'all';
+      bar.innerHTML = '';
+      return;
+    }
+
+    const counts = {};
+    STATUS_LIST.forEach(st => { counts[st] = 0; });
+    tabOrders.forEach(o => {
+      if (counts[o.status] !== undefined) counts[o.status]++;
+    });
+
+    if (currentStatusFilter !== 'all' && !counts[currentStatusFilter]) {
+      currentStatusFilter = 'all';
+    }
+
+    const presentStatuses = STATUS_LIST.filter(st => counts[st] > 0);
+    if (presentStatuses.length <= 1 && currentStatusFilter === 'all') {
+      bar.innerHTML = '';
+      return;
+    }
+
+    const chips = [
+      `<button type="button" class="status-chip${currentStatusFilter === 'all' ? ' active' : ''}" onclick="setStatusFilter('all')">Все<span class="status-chip-cnt">${tabOrders.length}</span></button>`
+    ];
+
+    presentStatuses.forEach(st => {
+      const m = STATUS_META[st] || STATUS_META['Принят'];
+      const active = currentStatusFilter === st ? ' active' : '';
+      chips.push(
+        `<button type="button" class="status-chip${active}" onclick="setStatusFilter('${st}')"><span class="dot" style="color:${m.color}"></span>${esc(st)}<span class="status-chip-cnt">${counts[st]}</span></button>`
+      );
+    });
+
+    bar.innerHTML = chips.join('');
+  }
+
   function getDeadlineBadge(o) {
     if (!o.deadline) return '';
-    if (isOrderClosed(o.status)) return `<span class="badge dl-norm">${icon('clock', 'ico-sm')} ${esc(o.deadline)}</span>`;
+    if (isDeadlineClosed(o.status)) return `<span class="badge dl-norm">${icon('clock', 'ico-sm')} ${esc(o.deadline)}</span>`;
     if (o.diffDays !== null && o.diffDays < 0) {
       return `<span class="badge dl-over">${icon('alert', 'ico-sm')} ${esc(o.deadline)} · просрочен</span>`;
     }
@@ -2164,16 +2388,22 @@
   function renderOrders() {
     updateTabCounters();
     const q = document.getElementById('searchInput').value.trim().toLowerCase();
-    const list = orders.filter(o => {
+
+    const tabOrders = orders.filter(o => {
       const src = o.source === 'Offline' ? 'Offline' : 'Авито';
       const isArch = Boolean(o.archived);
+      if (currentFilter === 'archive') return isArch;
+      if (currentFilter === 'avito') return !isArch && src === 'Авито';
+      if (currentFilter === 'offline') return !isArch && src === 'Offline';
+      return true;
+    });
 
-      if (currentFilter === 'archive' && !isArch) return false;
-      if (currentFilter === 'avito' && (isArch || src !== 'Авито')) return false;
-      if (currentFilter === 'offline' && (isArch || src !== 'Offline')) return false;
+    renderStatusFilterBar(tabOrders);
 
+    const list = tabOrders.filter(o => {
+      if (currentStatusFilter !== 'all' && o.status !== currentStatusFilter) return false;
       if (q) {
-        const hay = (o.client + ' ' + o.order + ' ' + (o.contact || '') + ' #' + o.num).toLowerCase();
+        const hay = (o.client + ' ' + o.order + ' ' + (o.contact || '') + ' ' + o.status + ' #' + o.num).toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -2181,8 +2411,8 @@
 
     if (currentSort === 'deadline') {
       list.sort((a, b) => {
-        const aClosed = isOrderClosed(a.status);
-        const bClosed = isOrderClosed(b.status);
+        const aClosed = isDeadlineClosed(a.status);
+        const bClosed = isDeadlineClosed(b.status);
         if (aClosed !== bClosed) return aClosed ? 1 : -1;
         const aHas = a.diffDays !== null && a.diffDays !== undefined;
         const bHas = b.diffDays !== null && b.diffDays !== undefined;
@@ -2202,15 +2432,25 @@
         offline: 'Offline заказов пока нет',
         archive: 'В архиве пока пусто'
       };
-      box.innerHTML = `<div class="empty">${q ? 'По запросу ничего не найдено' : (emptyLabels[currentFilter] || 'Заказов нет')}</div>`;
+      const emptyText = q
+        ? 'По запросу ничего не найдено'
+        : (currentStatusFilter !== 'all'
+          ? `Заказов со статусом «${esc(currentStatusFilter)}» нет`
+          : (emptyLabels[currentFilter] || 'Заказов нет'));
+      box.innerHTML = `<div class="empty">${emptyText}</div>`;
       return;
     }
 
     box.innerHTML = list.map(o => {
       const st = STATUS_META[o.status] || STATUS_META['Принят'];
       const src = o.source === 'Offline' ? 'Offline' : 'Авито';
+      const cancelled = isOrderCancelled(o.status);
       const srcBadge = currentFilter === 'archive'
         ? `<span class="badge src-tag">${icon(src === 'Offline' ? 'home' : 'bag', 'ico-sm')} ${src}</span>`
+        : '';
+
+      const payWarningHtml = (!o.archived && isDeliveredUnpaid(o))
+        ? `<div class="warn-strip">${icon('alert', 'ico-sm')}<span>${esc(getDeliveredUnpaidText(o))}</span></div>`
         : '';
 
       const contactBtn = o.contact
@@ -2224,7 +2464,7 @@
         : '';
 
       return `
-        <div class="card" onclick="openViewModal(${o.row})">
+        <div class="card${cancelled ? ' is-cancelled' : ''}" onclick="openViewModal(${o.row})">
           <div class="card-top">
             <div class="card-client"><span class="card-num">#${o.num}</span>${esc(o.client)}</div>
             <div class="card-price">${fmtMoney(o.price)}</div>
@@ -2233,30 +2473,137 @@
           <div class="badges">
             ${srcBadge}
             <span class="badge ${st.cls}"><span class="dot"></span>${esc(o.status)}</span>
-            ${getPayBadgeHtml(o)}
+            ${cancelled ? '' : getPayBadgeHtml(o)}
             ${getDeadlineBadge(o)}
           </div>
+          ${payWarningHtml}
           ${actionsRow}
         </div>
       `;
     }).join('');
   }
 
-  /* Карточка просмотра заказа */
-  function openViewModal(row) {
+  /* Быстрое обновление заказа из карточки просмотра */
+  async function quickUpdateOrder(row, patch, toastMsg, keepViewOpen) {
+    if (isQuickUpdating) return;
     const o = orders.find(item => item.row === row);
     if (!o) return;
+
+    const nextStatus = patch.status !== undefined ? patch.status : o.status;
+    let nextArchived = patch.archived !== undefined ? Boolean(patch.archived) : Boolean(o.archived);
+    if (nextArchived && !canArchiveStatus(nextStatus)) {
+      nextArchived = false;
+    }
+
+    const payload = {
+      row: o.row,
+      createdAt: o.createdAt,
+      client: o.client,
+      order: o.order,
+      price: o.price,
+      status: nextStatus,
+      payment: patch.payment !== undefined ? patch.payment : o.payment,
+      prepaid: patch.prepaid !== undefined ? patch.prepaid : (o.prepaid || ''),
+      deadlineIso: o.deadlineIso,
+      source: o.source || 'Авито',
+      contactType: o.contactType || 'Авито',
+      contact: o.contact || '',
+      archived: nextArchived
+    };
+
+    isQuickUpdating = true;
+    const quickControls = document.querySelectorAll('#viewModalBody button');
+    quickControls.forEach(b => { b.disabled = true; });
+
+    try {
+      await apiCall('update', payload);
+      haptic('success');
+      renderOrders();
+      renderStats();
+      renderProfile();
+      if (keepViewOpen && viewingOrder && viewingOrder.row === row) {
+        openViewModal(row, true);
+      } else if (!keepViewOpen) {
+        closeViewModal();
+      }
+      if (toastMsg) showToast(toastMsg);
+    } catch (e) {
+      haptic('error');
+      if (e.authError && !tgInitData) {
+        localStorage.removeItem(PIN_STORAGE_KEY);
+        savedPin = '';
+        closeViewModal();
+        showPinScreen(e.message);
+        return;
+      }
+      showToast(e.message);
+      renderOrders();
+      if (viewingOrder && viewingOrder.row === row) {
+        openViewModal(row, true);
+      }
+    } finally {
+      isQuickUpdating = false;
+    }
+  }
+
+  function viewQuickNextStatus() {
+    if (!viewingOrder) return;
+    const nextSt = getNextStatus(viewingOrder);
+    if (!nextSt) return;
     haptic();
+    quickUpdateOrder(viewingOrder.row, { status: nextSt }, `Статус: ${nextSt}`, true);
+  }
+
+  function toggleViewStatusMenu(ev) {
+    if (ev) ev.stopPropagation();
+    haptic();
+    const wrap = document.getElementById('viewStatusSelectWrap');
+    if (!wrap) return;
+    const willOpen = !wrap.classList.contains('open');
+    wrap.classList.toggle('open', willOpen);
+    if (willOpen) {
+      setTimeout(() => {
+        const menu = document.getElementById('viewStatusSelectMenu');
+        if (menu) menu.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      }, 30);
+    }
+  }
+
+  function closeViewStatusMenu() {
+    const wrap = document.getElementById('viewStatusSelectWrap');
+    if (wrap) wrap.classList.remove('open');
+  }
+
+  function viewPickStatus(newStatus) {
+    closeViewStatusMenu();
+    if (!viewingOrder || viewingOrder.status === newStatus) return;
+    haptic();
+    quickUpdateOrder(viewingOrder.row, { status: newStatus }, `Статус: ${newStatus}`, true);
+  }
+
+  function viewMarkPaidFull() {
+    if (!viewingOrder || viewingOrder.payment === 'Оплачен') return;
+    haptic();
+    quickUpdateOrder(viewingOrder.row, { payment: 'Оплачен', prepaid: '' }, 'Оплата: Оплачен полностью', true);
+  }
+
+  /* Карточка просмотра заказа */
+  function openViewModal(row, silent) {
+    const o = orders.find(item => item.row === row);
+    if (!o) return;
+    if (!silent) haptic();
     viewingOrder = o;
 
     const st = STATUS_META[o.status] || STATUS_META['Принят'];
     const src = o.source === 'Offline' ? 'Offline' : 'Авито';
+    const cancelled = isOrderCancelled(o.status);
     const price = Number(o.price) || 0;
     const prep = Number(o.prepaid) || 0;
     const rest = Math.max(0, price - prep);
+    const nextSt = getNextStatus(o);
 
     let payDetailsHtml = '';
-    if (o.payment === 'Предоплата' && prep > 0) {
+    if (!cancelled && o.payment === 'Предоплата' && prep > 0) {
       payDetailsHtml = `
         <div class="view-row">
           <span class="view-row-key">Внесена предоплата</span>
@@ -2268,6 +2615,52 @@
         </div>
       `;
     }
+
+    const unpaidWarnHtml = isDeliveredUnpaid(o)
+      ? `<div class="warn-strip">${icon('alert', 'ico-sm')}<span>${esc(getDeliveredUnpaidText(o))}</span></div>`
+      : '';
+
+    const nextStepBtnHtml = nextSt
+      ? `<button type="button" class="btn-primary" onclick="viewQuickNextStatus()">${icon('arrowRight', 'ico-sm')} Перевести в «${esc(nextSt)}»</button>`
+      : '';
+
+    const quickPayBtnHtml = (!cancelled && o.payment !== 'Оплачен')
+      ? `<button type="button" class="btn-ok" onclick="viewMarkPaidFull()">${icon('check', 'ico-sm')} Оплачен полностью</button>`
+      : '';
+
+    const statusOptionsHtml = STATUS_LIST.map(stName => {
+      const m = STATUS_META[stName];
+      const sel = stName === o.status ? ' selected' : '';
+      return `
+        <button type="button" class="select-option${sel}" onclick="viewPickStatus('${stName}')">
+          <span class="select-option-left">
+            <span class="dot" style="color:${m.color}"></span>
+            <span>${esc(stName)}</span>
+          </span>
+          <span class="select-check">${icon('check', 'ico-sm')}</span>
+        </button>
+      `;
+    }).join('');
+
+    const quickStatusSectionHtml = `
+      <div class="view-section">
+        <div class="view-label">Быстрые действия</div>
+        <div class="view-quick-stack">
+          ${nextStepBtnHtml}
+          <div class="select-wrap" id="viewStatusSelectWrap">
+            <button type="button" class="select-trigger soft" onclick="toggleViewStatusMenu(event)">
+              <span class="select-trigger-left">
+                <span class="dot" style="color:${st.color}"></span>
+                <span>Статус: ${esc(o.status)}</span>
+              </span>
+              <span class="select-chevron">${icon('chevronDown')}</span>
+            </button>
+            <div class="select-menu" id="viewStatusSelectMenu">${statusOptionsHtml}</div>
+          </div>
+          ${quickPayBtnHtml}
+        </div>
+      </div>
+    `;
 
     const contactSectionHtml = o.contact ? `
       <div class="view-section">
@@ -2291,15 +2684,18 @@
     document.getElementById('viewModalBody').innerHTML = `
       <div class="view-hero">
         <div class="view-client">${esc(o.client)}</div>
-        <div class="view-price">${fmtMoney(o.price)}</div>
+        <div class="view-price${cancelled ? ' cancelled' : ''}">${fmtMoney(o.price)}</div>
       </div>
 
       <div class="badges">
         <span class="badge src-tag">${icon(src === 'Offline' ? 'home' : 'bag', 'ico-sm')} ${src}</span>
         <span class="badge ${st.cls}"><span class="dot"></span>${esc(o.status)}</span>
-        ${getPayBadgeHtml(o)}
+        ${cancelled ? '' : getPayBadgeHtml(o)}
         ${o.archived ? `<span class="badge dl-norm">${icon('archive', 'ico-sm')} В архиве</span>` : ''}
       </div>
+
+      ${unpaidWarnHtml}
+      ${quickStatusSectionHtml}
 
       <div class="view-section">
         <div class="view-label">Что в заказе</div>
@@ -2323,12 +2719,15 @@
     `;
 
     const sheet = document.getElementById('viewModalSheet');
-    sheet.style.transform = '';
-    sheet.scrollTop = 0;
+    if (!silent) {
+      sheet.style.transform = '';
+      sheet.scrollTop = 0;
+    }
     document.getElementById('viewModalBackdrop').classList.add('open');
   }
 
   function closeViewModal() {
+    closeViewStatusMenu();
     document.getElementById('viewModalBackdrop').classList.remove('open');
     viewingOrder = null;
   }
@@ -2351,62 +2750,30 @@
     copyText(viewingOrder.contact);
   }
 
-  async function viewToggleArchive() {
+  function viewToggleArchive() {
     if (!viewingOrder) return;
     const o = viewingOrder;
     const targetArchived = !o.archived;
     if (targetArchived && !canArchiveStatus(o.status)) {
       haptic('error');
-      showToast('В архив можно убрать только доставленный заказ');
+      showToast('В архив можно убрать только доставленный или отменённый заказ');
       return;
     }
 
-    const btn = document.getElementById('viewArchiveBtn');
-    if (btn) {
-      btn.disabled = true;
-      btn.textContent = targetArchived ? 'Перемещение...' : 'Возврат...';
-    }
+    const runArchive = () => {
+      quickUpdateOrder(
+        o.row,
+        { archived: targetArchived },
+        targetArchived ? 'Заказ перемещён в архив' : 'Заказ возвращён из архива',
+        false
+      );
+    };
 
-    try {
-      await apiCall('update', {
-        row: o.row,
-        createdAt: o.createdAt,
-        client: o.client,
-        order: o.order,
-        price: o.price,
-        status: o.status,
-        payment: o.payment,
-        prepaid: o.prepaid || '',
-        deadlineIso: o.deadlineIso,
-        source: o.source || 'Авито',
-        contactType: o.contactType || 'Авито',
-        contact: o.contact || '',
-        archived: targetArchived
-      });
-      haptic('success');
-      closeViewModal();
-      renderOrders();
-      renderStats();
-      renderProfile();
-      showToast(targetArchived ? 'Заказ перемещён в архив' : 'Заказ возвращён из архива');
-    } catch (e) {
-      haptic('error');
-      if (e.authError && !tgInitData) {
-        localStorage.removeItem(PIN_STORAGE_KEY);
-        savedPin = '';
-        closeViewModal();
-        showPinScreen(e.message);
-        return;
-      }
-      showToast(e.message);
-      renderOrders();
-      if (btn) {
-        btn.disabled = false;
-        btn.innerHTML = targetArchived
-          ? `${icon('archive', 'ico-sm')} Переместить в архив`
-          : `${icon('unarchive', 'ico-sm')} Вернуть из архива`;
-      }
+    if (targetArchived && isDeliveredUnpaid(o)) {
+      confirmAction(`${getDeliveredUnpaidText(o)}. Всё равно переместить в архив?`, runArchive);
+      return;
     }
+    runArchive();
   }
 
   function setStatsPeriod(p) {
@@ -2454,17 +2821,28 @@
     });
 
     let totalSum = 0, receivedSum = 0, remainSum = 0;
+    let activeOrderCnt = 0, cancelledCnt = 0, cancelledSum = 0;
     let paidCnt = 0, paidSum = 0;
     let preCnt = 0, preRecSum = 0, preRestSum = 0;
     let unpaidCnt = 0, unpaidSum = 0;
     let urgentCnt = 0;
     let avitoCnt = 0, offlineCnt = 0, archiveCnt = 0;
-    const byStatus = { 'Принят': 0, 'В работе': 0, 'Отправлен': 0, 'Доставлен': 0 };
+    const byStatus = {};
+    STATUS_LIST.forEach(st => { byStatus[st] = 0; });
 
     filtered.forEach(o => {
       const amt = Number(o.price) || 0;
-      totalSum += amt;
       if (byStatus[o.status] !== undefined) byStatus[o.status]++;
+      if (o.archived) archiveCnt++;
+
+      if (isOrderCancelled(o.status)) {
+        cancelledCnt++;
+        cancelledSum += amt;
+        return;
+      }
+
+      activeOrderCnt++;
+      totalSum += amt;
 
       if (o.payment === 'Оплачен') {
         paidCnt++;
@@ -2484,11 +2862,10 @@
         remainSum += amt;
       }
 
-      if (o.archived) archiveCnt++;
       if (o.source === 'Offline') offlineCnt++;
       else avitoCnt++;
 
-      if (!o.archived && !isOrderClosed(o.status) && o.diffDays !== null && o.diffDays <= 1) {
+      if (!o.archived && !isDeadlineClosed(o.status) && o.diffDays !== null && o.diffDays <= 1) {
         urgentCnt++;
       }
     });
@@ -2498,7 +2875,11 @@
       const iso = getOrderIsoDate(o);
       const ym = iso ? iso.slice(0, 7) : '';
       if (!ym) return;
-      if (!monthlyMap[ym]) monthlyMap[ym] = { cnt: 0, total: 0, received: 0 };
+      if (!monthlyMap[ym]) monthlyMap[ym] = { cnt: 0, cancelled: 0, total: 0, received: 0 };
+      if (isOrderCancelled(o.status)) {
+        monthlyMap[ym].cancelled++;
+        return;
+      }
       const amt = Number(o.price) || 0;
       monthlyMap[ym].cnt++;
       monthlyMap[ym].total += amt;
@@ -2533,15 +2914,31 @@
       </div>
     ` : '';
 
+    const statusRowsHtml = STATUS_LIST.map(stName => {
+      const m = STATUS_META[stName];
+      const cnt = byStatus[stName] || 0;
+      const isCancel = isOrderCancelled(stName);
+      const valHtml = isCancel && cnt > 0
+        ? `<div style="color:var(--hint);">${cnt}</div><div style="font-size:0.72rem;font-weight:500;color:var(--hint);">не в выручке (${fmtMoney(cancelledSum)})</div>`
+        : `${cnt}`;
+      return `
+        <div class="stat-row">
+          <span class="stat-row-left"><span class="dot" style="color:${m.color}"></span> ${esc(stName)}</span>
+          <span class="stat-row-val">${valHtml}</span>
+        </div>
+      `;
+    }).join('');
+
     const monthsHtml = monthlyKeys.length > 0 ? `
       <div class="card static">
         <div class="card-title">${icon('calendar', 'ico-sm')} По месяцам</div>
         <div style="font-size:0.75rem;color:var(--hint);margin:-4px 0 8px;">Нажмите на месяц, чтобы открыть его сводку</div>
         ${monthlyKeys.map(ym => {
           const m = monthlyMap[ym];
+          const cancelTag = m.cancelled > 0 ? ` · отм. ${m.cancelled}` : '';
           return `
             <div class="stat-row clickable" onclick="selectMonthInStats('${ym}')">
-              <span class="stat-row-left" style="display:block;color:var(--text);"><b>${esc(formatMonthLabel(ym))}</b> <span style="color:var(--hint);">· ${m.cnt} шт.</span></span>
+              <span class="stat-row-left" style="display:block;color:var(--text);"><b>${esc(formatMonthLabel(ym))}</b> <span style="color:var(--hint);">· ${m.cnt} шт.${cancelTag}</span></span>
               <span class="stat-row-val">
                 <div>${fmtMoney(m.total)}</div>
                 <div style="font-size:0.75rem;font-weight:600;color:var(--ok);">получено ${fmtMoney(m.received)}</div>
@@ -2564,7 +2961,7 @@
 
       <div class="stats-grid">
         <div class="stat-box wide">
-          <div class="stat-label">${esc(periodLabelMap[statsPeriod])} · заказов: ${filtered.length}</div>
+          <div class="stat-label">${esc(periodLabelMap[statsPeriod])} · заказов: ${activeOrderCnt}${cancelledCnt > 0 ? ` · отмен: ${cancelledCnt}` : ''}</div>
           <div class="stat-val">${fmtMoney(totalSum)}</div>
           ${urgentCnt > 0 ? `<div class="stat-sub" style="color:var(--danger);font-weight:600;">${icon('alert', 'ico-sm')} Срочных / просроченных: ${urgentCnt}</div>` : ''}
         </div>
@@ -2600,12 +2997,15 @@
       </div>
 
       <div class="card static">
-        <div class="card-title">По источникам и статусам</div>
+        <div class="card-title">По статусам</div>
+        ${statusRowsHtml}
+      </div>
+
+      <div class="card static">
+        <div class="card-title">По источникам</div>
         <div class="stat-row"><span class="stat-row-left">${icon('bag', 'ico-sm')} Заказы Авито</span><span class="stat-row-val">${avitoCnt}</span></div>
         <div class="stat-row"><span class="stat-row-left">${icon('home', 'ico-sm')} Offline Заказы</span><span class="stat-row-val">${offlineCnt}</span></div>
         <div class="stat-row"><span class="stat-row-left">${icon('archive', 'ico-sm')} В архиве</span><span class="stat-row-val">${archiveCnt}</span></div>
-        <div class="stat-row"><span class="stat-row-left"><span class="dot" style="color:var(--warn)"></span> Принят / В работе</span><span class="stat-row-val">${byStatus['Принят']} / ${byStatus['В работе']}</span></div>
-        <div class="stat-row"><span class="stat-row-left"><span class="dot" style="color:var(--ok)"></span> Отправлен / Доставлен</span><span class="stat-row-val">${byStatus['Отправлен']} / ${byStatus['Доставлен']}</span></div>
       </div>
 
       ${monthsHtml}
@@ -2615,7 +3015,7 @@
   function renderProfile() {
     const avatarSvg = isFemaleUser(currentUserName) ? FEMALE_AVATAR_SVG : MALE_AVATAR_SVG;
     const authLabel = tgInitData ? 'Вход через Telegram' : 'Вход по PIN-коду';
-    const activeCnt = orders.filter(o => !o.archived).length;
+    const activeCnt = orders.filter(o => !o.archived && !isOrderCancelled(o.status)).length;
 
     document.getElementById('profileView').innerHTML = `
       <div class="card static profile-card">
@@ -2834,6 +3234,10 @@
     if (wrap && wrap.classList.contains('open') && !wrap.contains(e.target)) {
       closeStatusMenu();
     }
+    const viewWrap = document.getElementById('viewStatusSelectWrap');
+    if (viewWrap && viewWrap.classList.contains('open') && !viewWrap.contains(e.target)) {
+      closeViewStatusMenu();
+    }
   });
 
   /* Свайп вниз для закрытия Bottom Sheet */
@@ -3010,6 +3414,23 @@
     if (val) copyText(val);
   }
 
+  function updateDeliveredPayWarning() {
+    const box = document.getElementById('deliveredPayWarn');
+    if (!box) return;
+    if (formStatus === 'Доставлен' && formPay !== 'Оплачен') {
+      const price = Number(document.getElementById('fPrice').value) || 0;
+      const prep = formPay === 'Предоплата' ? (Number(document.getElementById('fPrepaid').value) || 0) : 0;
+      const debt = Math.max(0, price - prep);
+      const msg = debt > 0
+        ? `Заказ отмечен как доставленный, но остаётся долг ${fmtMoney(debt)}`
+        : 'Заказ отмечен как доставленный, проверьте статус оплаты';
+      box.innerHTML = `${icon('alert', 'ico-sm')}<span>${esc(msg)}</span>`;
+      box.style.display = 'flex';
+    } else {
+      box.style.display = 'none';
+    }
+  }
+
   function updateArchiveBtn() {
     const btn = document.getElementById('archiveBtn');
     if (!editingOrder) {
@@ -3032,12 +3453,14 @@
     haptic();
     renderStatusMenu();
     updateArchiveBtn();
+    updateDeliveredPayWarning();
   }
 
   function updatePrepaidHint() {
     const hint = document.getElementById('prepaidHint');
     if (formPay !== 'Предоплата') {
       hint.textContent = '';
+      updateDeliveredPayWarning();
       return;
     }
     const price = Number(document.getElementById('fPrice').value) || 0;
@@ -3048,6 +3471,7 @@
     } else {
       hint.textContent = 'Укажите, сколько уже внесено — остаток посчитается сам';
     }
+    updateDeliveredPayWarning();
   }
 
   function pickPay(val) {
@@ -3080,6 +3504,7 @@
     pickPay(editingOrder ? editingOrder.payment : 'Не оплачен');
     updateArchiveBtn();
     updateContactQuickBtns();
+    updateDeliveredPayWarning();
     document.getElementById('deleteBtn').style.display = editingOrder ? 'inline-flex' : 'none';
 
     const sheet = document.getElementById('editModalSheet');
@@ -3156,13 +3581,13 @@
     }
   }
 
-  async function toggleArchive() {
+  function toggleArchive() {
     if (!editingOrder) return;
     const targetArchived = !editingOrder.archived;
 
     if (targetArchived && !canArchiveStatus(formStatus)) {
       haptic('error');
-      showToast('В архив можно убрать только доставленный заказ');
+      showToast('В архив можно убрать только доставленный или отменённый заказ');
       return;
     }
 
@@ -3179,84 +3604,101 @@
       return;
     }
 
-    const btn = document.getElementById('archiveBtn');
-    btn.disabled = true;
-    btn.textContent = targetArchived ? 'Перемещение...' : 'Возврат...';
+    const runToggle = async () => {
+      const btn = document.getElementById('archiveBtn');
+      btn.disabled = true;
+      btn.textContent = targetArchived ? 'Перемещение...' : 'Возврат...';
 
-    try {
-      await apiCall('update', {
-        row: editingOrder.row,
-        createdAt: editingOrder.createdAt,
-        client,
-        order,
-        price,
-        status: formStatus,
-        payment: formPay,
-        prepaid,
-        deadlineIso,
-        source: formSource,
-        contactType: formContactType,
-        contact,
-        archived: targetArchived
-      });
-      haptic('success');
-      closeModal();
-      renderOrders();
-      renderStats();
-      renderProfile();
-      showToast(targetArchived ? 'Заказ перемещён в архив' : 'Заказ возвращён из архива');
-    } catch (e) {
-      haptic('error');
-      if (e.authError && !tgInitData) {
-        localStorage.removeItem(PIN_STORAGE_KEY);
-        savedPin = '';
+      try {
+        await apiCall('update', {
+          row: editingOrder.row,
+          createdAt: editingOrder.createdAt,
+          client,
+          order,
+          price,
+          status: formStatus,
+          payment: formPay,
+          prepaid,
+          deadlineIso,
+          source: formSource,
+          contactType: formContactType,
+          contact,
+          archived: targetArchived
+        });
+        haptic('success');
         closeModal();
-        showPinScreen(e.message);
-        return;
+        renderOrders();
+        renderStats();
+        renderProfile();
+        showToast(targetArchived ? 'Заказ перемещён в архив' : 'Заказ возвращён из архива');
+      } catch (e) {
+        haptic('error');
+        if (e.authError && !tgInitData) {
+          localStorage.removeItem(PIN_STORAGE_KEY);
+          savedPin = '';
+          closeModal();
+          showPinScreen(e.message);
+          return;
+        }
+        showToast(e.message);
+        renderOrders();
+      } finally {
+        btn.disabled = false;
+        updateArchiveBtn();
       }
-      showToast(e.message);
-      renderOrders();
-    } finally {
-      btn.disabled = false;
-      updateArchiveBtn();
+    };
+
+    if (targetArchived && formStatus === 'Доставлен' && formPay !== 'Оплачен') {
+      const draft = { status: formStatus, payment: formPay, price: price, prepaid: prepaid };
+      confirmAction(`${getDeliveredUnpaidText(draft)}. Всё равно переместить в архив?`, runToggle);
+      return;
     }
+    runToggle();
   }
 
-  async function quickArchive(ev, row) {
+  function quickArchive(ev, row) {
     ev.stopPropagation();
     const o = orders.find(item => item.row === row);
     if (!o || o.archived || !canArchiveStatus(o.status)) return;
 
     const btn = ev.currentTarget;
-    btn.disabled = true;
-    btn.textContent = '...';
+    const runQuickArchive = async () => {
+      btn.disabled = true;
+      btn.textContent = '...';
 
-    try {
-      await apiCall('update', {
-        row: o.row,
-        createdAt: o.createdAt,
-        client: o.client,
-        order: o.order,
-        price: o.price,
-        status: o.status,
-        payment: o.payment,
-        prepaid: o.prepaid || '',
-        deadlineIso: o.deadlineIso,
-        source: o.source || 'Авито',
-        contactType: o.contactType || 'Авито',
-        contact: o.contact || '',
-        archived: true
-      });
-      haptic('success');
-      renderOrders();
-      renderStats();
-      renderProfile();
-      showToast('Заказ перемещён в архив');
-    } catch (e) {
-      haptic('error');
-      showToast(e.message);
-      renderOrders();
+      try {
+        await apiCall('update', {
+          row: o.row,
+          createdAt: o.createdAt,
+          client: o.client,
+          order: o.order,
+          price: o.price,
+          status: o.status,
+          payment: o.payment,
+          prepaid: o.prepaid || '',
+          deadlineIso: o.deadlineIso,
+          source: o.source || 'Авито',
+          contactType: o.contactType || 'Авито',
+          contact: o.contact || '',
+          archived: true
+        });
+        haptic('success');
+        renderOrders();
+        renderStats();
+        renderProfile();
+        showToast('Заказ перемещён в архив');
+      } catch (e) {
+        haptic('error');
+        showToast(e.message);
+        renderOrders();
+      }
+    };
+
+    if (isDeliveredUnpaid(o)) {
+      confirmAction(`${getDeliveredUnpaidText(o)}. Всё равно переместить в архив?`, runQuickArchive);
+      return;
     }
+    runQuickArchive();
   }
 
   function deleteOrder() {
@@ -3283,11 +3725,7 @@
       }
     };
 
-    if (tg && tgInitData && tg.showConfirm) {
-      tg.showConfirm(`Удалить заказ #${editingOrder.num} (${editingOrder.client})?`, ok => { if (ok) runDelete(); });
-    } else if (confirm(`Удалить заказ #${editingOrder.num} (${editingOrder.client})?`)) {
-      runDelete();
-    }
+    confirmAction(`Удалить заказ #${editingOrder.num} (${editingOrder.client})?`, runDelete);
   }
 
   applyFontSize(currentFontSize, true);
