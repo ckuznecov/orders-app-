@@ -37,13 +37,13 @@ jobs:
             SRC="$TMP_DIR"
             if [ ${#ITEMS[@]} -eq 1 ] && [ -d "${ITEMS[0]}" ]; then
               FOLDER_NAME=$(basename "${ITEMS[0]}")
-              if [ ! -d "./$FOLDER_NAME" ] && [[ ! "$FOLDER_NAME" =~ ^(src|js|css|styles|scripts|assets|img|images|icons|public|components|pages|utils|docs|\.github)$ ]]; then
+              if [ ! -d "./$FOLDER_NAME" ] && [[ ! "$FOLDER_NAME" =~ ^(gas|GAS|src|js|css|styles|scripts|assets|img|images|icons|public|components|pages|utils|docs|\.github)$ ]]; then
                 echo "Снимаю лишнюю папку-обёртку: $FOLDER_NAME/"
                 SRC="${ITEMS[0]}"
               fi
             fi
 
-            rsync -a --exclude='.git/' --exclude='.github/workflows/' "$SRC/" "./"
+            rsync -a --exclude='.git/' --exclude='.github/workflows/' --exclude='gas/' --exclude='GAS/' "$SRC/" "./"
             rm -f "$z"
             rm -rf "$TMP_DIR"
           done
