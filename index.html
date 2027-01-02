@@ -3,8 +3,6 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-  <meta http-equiv="Pragma" content="no-cache">
   <title>Вяжет Мама — Заказы</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" type="image/jpeg" href="./icon.jpg">
@@ -272,7 +270,7 @@
       border: none;
       background: transparent;
       color: var(--text-sec);
-      padding: 7px 4px;
+      padding: 8px 4px;
       border-radius: 10px;
       font-size: clamp(12.5px, 0.78rem, 14.5px);
       font-weight: 600;
@@ -305,8 +303,8 @@
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text-sec);
-      width: 36px;
-      height: 36px;
+      width: 38px;
+      height: 38px;
       padding: 0;
       border-radius: 12px;
       display: flex;
@@ -340,7 +338,7 @@
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text-sec);
-      padding: 5px 10px;
+      padding: 6px 10px;
       border-radius: 999px;
       font-size: 0.78125rem;
       font-weight: 600;
@@ -411,6 +409,20 @@
     .search-input::placeholder { color: var(--hint); }
     .search-input:focus { border-color: var(--accent); }
 
+    .search-scope-note {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.78125rem;
+      font-weight: 600;
+      color: var(--text-sec);
+      background: var(--surface-2);
+      border-radius: 12px;
+      padding: 8px 12px;
+      margin-bottom: 10px;
+    }
+
     /* Нижняя нативная навигация */
     .bottombar {
       position: fixed;
@@ -431,6 +443,7 @@
     .nav-btn {
       flex: 1;
       min-width: 0;
+      min-height: 44px;
       border: none;
       background: transparent;
       color: var(--hint);
@@ -502,6 +515,62 @@
       max-width: 600px;
       margin: 0 auto;
     }
+
+    /* Баннер офлайн / ошибки с кнопкой Повторить */
+    .banner-err,
+    .banner-offline {
+      padding: 11px 13px;
+      border-radius: 14px;
+      font-size: 0.84375rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .banner-err {
+      background: var(--danger-bg);
+      border: 1px solid rgba(201, 59, 50, 0.25);
+      color: var(--danger);
+    }
+
+    .banner-offline {
+      background: var(--warn-bg);
+      border: 1px solid rgba(217, 130, 24, 0.25);
+      color: var(--warn);
+    }
+
+    .banner-msg {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      flex: 1 1 180px;
+      min-width: 0;
+      line-height: 1.35;
+    }
+
+    .banner-retry-btn {
+      border: 1px solid currentColor;
+      background: transparent;
+      color: inherit;
+      padding: 6px 12px;
+      min-height: 36px;
+      border-radius: 10px;
+      font-size: 0.8125rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+    .banner-retry-btn:active { transform: scale(0.95); }
+    .banner-retry-btn:disabled { opacity: 0.55; }
 
     /* Карточка заказа */
     .card {
@@ -642,7 +711,7 @@
       color: var(--text);
       font-size: 0.78125rem;
       font-weight: 600;
-      padding: 6px 11px;
+      padding: 7px 11px;
       border-radius: 10px;
       cursor: pointer;
       display: inline-flex;
@@ -666,6 +735,7 @@
       background: var(--accent);
       color: var(--btn-text);
       padding: 13px 20px 13px 16px;
+      min-height: 48px;
       border-radius: 999px;
       font-size: clamp(14.5px, 0.92rem, 17px);
       font-weight: 600;
@@ -835,19 +905,22 @@
       height: 86px;
       border-radius: 50%;
       margin: 0 auto 12px;
-      background: var(--surface-2);
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-hover) 100%);
       border: 3px solid var(--surface);
       box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
       display: flex;
       align-items: center;
       justify-content: center;
       overflow: hidden;
-      color: var(--accent);
+      color: var(--btn-text);
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      user-select: none;
     }
-    .profile-avatar svg {
-      width: 60px;
-      height: 60px;
-      display: block;
+    .profile-avatar .ico {
+      width: 38px;
+      height: 38px;
     }
 
     .profile-name {
@@ -895,10 +968,14 @@
       border: 1px solid var(--border);
       border-radius: var(--radius);
       text-align: center;
-      padding: 40px 20px;
+      padding: 36px 20px;
       color: var(--hint);
       font-size: 0.90625rem;
       font-weight: 500;
+    }
+    .empty .btn-secondary {
+      max-width: 220px;
+      margin: 14px auto 0;
     }
 
     /* Bottom Sheet модалки */
@@ -983,8 +1060,8 @@
       border: 1px solid var(--border);
       background: var(--surface-2);
       color: var(--text-sec);
-      width: 34px;
-      height: 34px;
+      width: 38px;
+      height: 38px;
       border-radius: 50%;
       display: flex;
       align-items: center;
@@ -1102,6 +1179,7 @@
     }
     .field input:focus, .field textarea:focus { border-color: var(--accent); }
     .field textarea { min-height: 74px; resize: vertical; }
+    .field textarea.note-input { min-height: 62px; }
 
     .field-hint {
       font-size: 0.78125rem;
@@ -1124,6 +1202,7 @@
 
     .select-trigger {
       width: 100%;
+      min-height: 44px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -1180,6 +1259,7 @@
 
     .select-option {
       width: 100%;
+      min-height: 42px;
       border: none;
       background: transparent;
       color: var(--text);
@@ -1227,6 +1307,7 @@
     .date-trigger {
       flex: 1;
       min-width: 0;
+      min-height: 44px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -1266,8 +1347,8 @@
       border: 1px solid var(--border);
       background: var(--surface-2);
       color: var(--hint);
-      width: 42px;
-      height: 42px;
+      width: 44px;
+      height: 44px;
       border-radius: 12px;
       display: flex;
       align-items: center;
@@ -1322,7 +1403,7 @@
 
     .cal-day {
       aspect-ratio: 1;
-      min-height: 38px;
+      min-height: 40px;
       border: 1.5px solid transparent;
       border-radius: 12px;
       background: transparent;
@@ -1376,6 +1457,7 @@
       background: var(--surface);
       color: var(--text-sec);
       padding: 10px 6px;
+      min-height: 44px;
       border-radius: 12px;
       font-size: clamp(12.5px, 0.82rem, 15px);
       font-weight: 600;
@@ -1401,6 +1483,7 @@
 
     .btn-primary {
       width: 100%;
+      min-height: 46px;
       border: none;
       background: var(--accent);
       color: var(--btn-text);
@@ -1421,6 +1504,7 @@
 
     .btn-ok {
       width: 100%;
+      min-height: 44px;
       border: 1px solid transparent;
       background: var(--ok-bg);
       color: var(--ok);
@@ -1440,6 +1524,7 @@
 
     .btn-secondary {
       width: 100%;
+      min-height: 44px;
       border: 1px solid var(--border);
       background: var(--surface-2);
       color: var(--text);
@@ -1459,6 +1544,7 @@
 
     .btn-danger {
       width: 100%;
+      min-height: 44px;
       border: 1px solid transparent;
       background: var(--danger-bg);
       color: var(--danger);
@@ -1494,17 +1580,6 @@
       text-align: center;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
     }
-
-    .banner-err {
-      background: var(--danger-bg);
-      border: 1px solid rgba(201, 59, 50, 0.25);
-      color: var(--danger);
-      padding: 12px 14px;
-      border-radius: 14px;
-      font-size: 0.875rem;
-      font-weight: 600;
-      margin-bottom: 12px;
-    }
   </style>
 </head>
 <body>
@@ -1536,7 +1611,7 @@
       <div class="search-drawer" id="searchDrawer">
         <div class="search-wrap">
           <span id="searchInnerIco"></span>
-          <input type="search" id="searchInput" class="search-input" placeholder="Клиент, заказ, контакт..." oninput="onSearchInput()">
+          <input type="search" id="searchInput" class="search-input" placeholder="Клиент, заказ, заметка, контакт..." oninput="onSearchInput()">
         </div>
         <button type="button" id="searchCloseBtn" class="tool-btn" onclick="clearAndCloseSearch()" title="Закрыть поиск" aria-label="Закрыть поиск"></button>
       </div>
@@ -1548,7 +1623,7 @@
   </div>
 
   <div class="container">
-    <div id="errorBox" class="banner-err" style="display:none;"></div>
+    <div id="errorBox" style="display:none;"></div>
     <div id="ordersView"></div>
     <div id="statsView" style="display:none;"></div>
     <div id="profileView" style="display:none;"></div>
@@ -1628,6 +1703,11 @@
     <div class="field">
       <label>Что в заказе</label>
       <textarea id="fOrder" placeholder="Описание заказа..."></textarea>
+    </div>
+
+    <div class="field">
+      <label>Заметка (необязательно)</label>
+      <textarea id="fNote" class="note-input" placeholder="Пряжа, цвет, мерки, трек-номер..."></textarea>
     </div>
 
     <div class="field">
@@ -1714,12 +1794,13 @@
 <div class="toast" id="toast"></div>
 
 <script>
-  const APP_VERSION = '2.9';
+  const APP_VERSION = '3.0';
   const API_URL = 'https://script.google.com/macros/s/AKfycbx-jQpV7ffRAN0g0BZ3kiA-15EMfrnAiMm89WNoiwVdb0aUlovO3NPmUmKbtzGbK1ppzg/exec';
   const PIN_STORAGE_KEY = 'orders_app_pin_v1';
   const USER_STORAGE_KEY = 'orders_app_user_v1';
   const SORT_STORAGE_KEY = 'orders_app_sort_v1';
   const FONT_STORAGE_KEY = 'orders_app_font_v1';
+  const CACHE_STORAGE_KEY = 'orders_app_cache_v1';
 
   /* Единый набор векторных SVG-иконок (стиль Lucide / Telegram) */
   const ICONS = {
@@ -1752,7 +1833,8 @@
     check: '<path d="M20 6 9 17l-5-5"/>',
     arrowDown: '<path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>',
     arrowUp: '<path d="M12 19V5"/><path d="m5 12 7-7 7 7"/>',
-    arrowRight: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>'
+    arrowRight: '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+    wifiOff: '<path d="M2 2 22 22"/><path d="M8.5 16.5a5 5 0 0 1 7 0"/><path d="M2 8.82a15 15 0 0 1 4.17-2.65"/><path d="M10.66 5c4.01-.36 8.14.9 11.34 3.76"/><path d="M16.85 11.25a10 10 0 0 1 2.22 1.68"/><path d="M5 13a10 10 0 0 1 5.24-2.76"/><line x1="12" y1="20" x2="12.01" y2="20"/>'
   };
 
   function icon(name, cls) {
@@ -1846,6 +1928,13 @@
     return m ? `${m[3]}.${m[2]}.${m[1]}` : '';
   }
 
+  function fmtSavedTime(ts) {
+    if (!ts) return '';
+    const d = new Date(ts);
+    if (isNaN(d.getTime())) return '';
+    return `${pad2(d.getDate())}.${pad2(d.getMonth() + 1)} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+  }
+
   function confirmAction(message, onConfirm) {
     if (tg && tgInitData && tg.showConfirm) {
       tg.showConfirm(message, ok => { if (ok) onConfirm(); });
@@ -1862,6 +1951,8 @@
     return (f === 'large' || f === 'xlarge') ? f : 'normal';
   })();
   let orders = [];
+  let cacheSavedAt = 0;
+  let isOfflineMode = false;
   let currentTab = 'orders';
   let currentFilter = 'avito';
   let currentStatusFilter = 'all';
@@ -1883,6 +1974,55 @@
   let calTarget = null; // 'deadline' | 'statsFrom' | 'statsTo'
   let calYear = nowDate.getFullYear();
   let calMonth = nowDate.getMonth();
+
+  function normalizeOrdersList(list) {
+    if (!Array.isArray(list)) return [];
+    return list.map(o => {
+      const id = Number(o.id) || Number(o.num) || Number(o.row) || 0;
+      return Object.assign({}, o, {
+        id: id,
+        num: Number(o.num) || id,
+        note: String(o.note || '')
+      });
+    });
+  }
+
+  function findOrderById(id) {
+    const numId = Number(id);
+    if (!numId) return null;
+    return orders.find(item => item.id === numId) || null;
+  }
+
+  function saveOrdersCache(list) {
+    try {
+      const ts = Date.now();
+      localStorage.setItem(CACHE_STORAGE_KEY, JSON.stringify({
+        savedAt: ts,
+        orders: list
+      }));
+      cacheSavedAt = ts;
+    } catch (e) {}
+  }
+
+  function loadOrdersCache() {
+    try {
+      const raw = localStorage.getItem(CACHE_STORAGE_KEY);
+      if (!raw) return false;
+      const parsed = JSON.parse(raw);
+      if (!parsed || !Array.isArray(parsed.orders)) return false;
+      orders = normalizeOrdersList(parsed.orders);
+      cacheSavedAt = Number(parsed.savedAt) || 0;
+      return orders.length > 0;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function clearOrdersCache() {
+    cacheSavedAt = 0;
+    isOfflineMode = false;
+    try { localStorage.removeItem(CACHE_STORAGE_KEY); } catch (e) {}
+  }
 
   function applyFontSize(size, silent) {
     const valid = (size === 'large' || size === 'xlarge') ? size : 'normal';
@@ -1973,22 +2113,10 @@
     return `Доставлен, но оплата не отмечена как «Оплачен»`;
   }
 
-  const MALE_AVATAR_SVG = `
-    <svg viewBox="0 0 64 64" fill="currentColor" aria-hidden="true">
-      <path d="M32 10c-6.8 0-11.5 4.8-11.5 11.4 0 6.5 4.7 11.6 11.5 11.6s11.5-5.1 11.5-11.6C43.5 14.8 38.8 10 32 10z"/>
-      <path d="M12 56c0-10.2 8.8-17 20-17s20 6.8 20 17v2H12v-2z"/>
-    </svg>
-  `;
-
-  const FEMALE_AVATAR_SVG = `
-    <svg viewBox="0 0 64 64" fill="currentColor" aria-hidden="true">
-      <path d="M32 9c-8.2 0-14 5.4-14.5 13.8-.3 4.8-1.4 9.2-3.3 12.2 2.4 1 5.2 1.2 7.6.6 2.8 1.5 6.2 2.4 10.2 2.4s7.4-.9 10.2-2.4c2.4.6 5.2.4 7.6-.6-1.9-3-3-7.4-3.3-12.2C46 14.4 40.2 9 32 9z"/>
-      <path d="M14 56c0-9.2 8-15.5 18-15.5S50 46.8 50 56v2H14v-2z"/>
-    </svg>
-  `;
-
-  function isFemaleUser(name) {
-    return /марин/i.test(String(name || ''));
+  function getAvatarInitial(name) {
+    const s = String(name || '').trim();
+    const m = s.match(/[A-Za-zА-Яа-яЁё0-9]/);
+    return m ? m[0].toUpperCase() : '';
   }
 
   function isAnyModalOpen() {
@@ -2002,10 +2130,10 @@
   function setCurrentUser(apiName) {
     let resolved = String(apiName || '').trim();
     if (!resolved || resolved === 'Telegram') {
-      resolved = getTgDisplayName() || 'Серёжа';
+      resolved = getTgDisplayName() || 'Пользователь';
     }
     currentUserName = resolved;
-    localStorage.setItem(USER_STORAGE_KEY, resolved);
+    try { localStorage.setItem(USER_STORAGE_KEY, resolved); } catch (e) {}
   }
 
   function haptic(type) {
@@ -2086,11 +2214,27 @@
     toastTimer = setTimeout(() => { el.style.display = 'none'; }, 2400);
   }
 
-  function showError(msg) {
+  function showStatusBanner(msg, mode) {
     const box = document.getElementById('errorBox');
-    if (!msg) { box.style.display = 'none'; return; }
-    box.textContent = msg;
-    box.style.display = 'block';
+    if (!msg) {
+      box.style.display = 'none';
+      box.className = '';
+      box.innerHTML = '';
+      return;
+    }
+    const isOffline = mode === 'offline';
+    box.className = isOffline ? 'banner-offline' : 'banner-err';
+    const icoName = isOffline ? 'wifiOff' : 'alert';
+    box.innerHTML = `
+      <span class="banner-msg">${icon(icoName, 'ico-sm')}<span>${esc(msg)}</span></span>
+      <button type="button" class="banner-retry-btn" onclick="retryLoadOrders()">${icon('refresh', 'ico-sm')} Повторить</button>
+    `;
+    box.style.display = 'flex';
+  }
+
+  function retryLoadOrders() {
+    haptic();
+    loadOrders(false);
   }
 
   function showPinScreen(errMsg) {
@@ -2147,14 +2291,40 @@
       body.pin = overridePin !== undefined ? overridePin : savedPin;
     }
 
-    const res = await fetch(API_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify(body),
-      redirect: 'follow'
-    });
-    const json = await res.json();
-    if (json.orders) orders = json.orders;
+    let res;
+    try {
+      res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(body),
+        redirect: 'follow'
+      });
+    } catch (netErr) {
+      const err = new Error('Нет связи с сервером');
+      err.networkError = true;
+      throw err;
+    }
+
+    if (!res.ok) {
+      const err = new Error(`Ошибка сервера (${res.status})`);
+      err.networkError = true;
+      throw err;
+    }
+
+    let json;
+    try {
+      json = await res.json();
+    } catch (parseErr) {
+      const err = new Error('Некорректный ответ сервера');
+      err.networkError = true;
+      throw err;
+    }
+
+    if (json.orders) {
+      orders = normalizeOrdersList(json.orders);
+      saveOrdersCache(orders);
+      isOfflineMode = false;
+    }
     if (json.userName) setCurrentUser(json.userName);
     if (!json.ok) {
       const err = new Error(json.error || 'Ошибка сервера');
@@ -2184,6 +2354,7 @@
       savedPin = pin;
       localStorage.setItem(PIN_STORAGE_KEY, pin);
       showAppShell();
+      showStatusBanner('');
       renderOrders();
       renderStats();
       renderProfile();
@@ -2200,11 +2371,13 @@
     confirmAction('Выйти из аккаунта на этом телефоне?', () => {
       localStorage.removeItem(PIN_STORAGE_KEY);
       localStorage.removeItem(USER_STORAGE_KEY);
+      clearOrdersCache();
       savedPin = '';
       orders = [];
       closeCalendar();
       closeViewModal();
       closeModal();
+      showStatusBanner('');
       switchTab('orders');
       showPinScreen('');
     });
@@ -2213,13 +2386,15 @@
   async function loadOrders(fromPtr) {
     if (isLoadingOrders) return;
     isLoadingOrders = true;
-    showError('');
     checkAppUpdate();
     if (orders.length === 0 && !fromPtr) {
+      showStatusBanner('');
       document.getElementById('ordersView').innerHTML = '<div class="empty">Загрузка заказов...</div>';
     }
     try {
       await apiCall('list');
+      isOfflineMode = false;
+      showStatusBanner('');
       renderOrders();
       renderStats();
       renderProfile();
@@ -2230,12 +2405,37 @@
     } catch (e) {
       if (e.authError && !tgInitData) {
         localStorage.removeItem(PIN_STORAGE_KEY);
+        clearOrdersCache();
         savedPin = '';
+        orders = [];
         showPinScreen(e.message);
         return;
       }
-      showError(e.message);
-      if (!fromPtr) document.getElementById('ordersView').innerHTML = '';
+
+      if (orders.length > 0) {
+        isOfflineMode = true;
+        const savedLabel = fmtSavedTime(cacheSavedAt);
+        const offlineMsg = savedLabel
+          ? `Офлайн-данные от ${savedLabel}`
+          : 'Нет связи · показана сохранённая копия';
+        showStatusBanner(offlineMsg, 'offline');
+        renderOrders();
+        renderStats();
+        renderProfile();
+        if (fromPtr) {
+          haptic('error');
+          showToast('Нет связи с сервером');
+        }
+      } else {
+        isOfflineMode = false;
+        showStatusBanner(e.message || 'Не удалось загрузить заказы', 'error');
+        document.getElementById('ordersView').innerHTML = `
+          <div class="empty">
+            <div>Не удалось загрузить список заказов</div>
+            <button type="button" class="btn-secondary" onclick="retryLoadOrders()">${icon('refresh', 'ico-sm')} Повторить</button>
+          </div>
+        `;
+      }
     } finally {
       isLoadingOrders = false;
     }
@@ -2310,12 +2510,12 @@
     document.getElementById('cntArchive').textContent = archive ? ` ${archive}` : '';
   }
 
-  function renderStatusFilterBar(tabOrders) {
+  function renderStatusFilterBar(tabOrders, isGlobalSearch) {
     const bar = document.getElementById('statusFilterBar');
     if (!bar) return;
 
-    if (tabOrders.length === 0) {
-      currentStatusFilter = 'all';
+    if (isGlobalSearch || tabOrders.length === 0) {
+      if (!isGlobalSearch) currentStatusFilter = 'all';
       bar.innerHTML = '';
       return;
     }
@@ -2377,9 +2577,9 @@
     return `<span class="badge ${py.cls}"><span class="dot"></span>${esc(o.payment)}</span>`;
   }
 
-  function openCardContact(ev, row) {
+  function openCardContact(ev, orderId) {
     ev.stopPropagation();
-    const o = orders.find(item => item.row === row);
+    const o = findOrderById(orderId);
     if (!o || !o.contact) return;
     haptic();
     launchContact(o.contactType || 'Авито', o.contact);
@@ -2387,27 +2587,42 @@
 
   function renderOrders() {
     updateTabCounters();
-    const q = document.getElementById('searchInput').value.trim().toLowerCase();
+    const qRaw = document.getElementById('searchInput').value.trim();
+    const q = qRaw.toLowerCase();
+    const isGlobalSearch = Boolean(q);
 
-    const tabOrders = orders.filter(o => {
-      const src = o.source === 'Offline' ? 'Offline' : 'Авито';
-      const isArch = Boolean(o.archived);
-      if (currentFilter === 'archive') return isArch;
-      if (currentFilter === 'avito') return !isArch && src === 'Авито';
-      if (currentFilter === 'offline') return !isArch && src === 'Offline';
-      return true;
-    });
+    let list;
+    if (isGlobalSearch) {
+      renderStatusFilterBar([], true);
+      list = orders.filter(o => {
+        const hay = [
+          o.client,
+          o.order,
+          o.note || '',
+          o.contact || '',
+          o.status,
+          o.source || '',
+          '#' + o.num
+        ].join(' ').toLowerCase();
+        return hay.includes(q);
+      });
+    } else {
+      const tabOrders = orders.filter(o => {
+        const src = o.source === 'Offline' ? 'Offline' : 'Авито';
+        const isArch = Boolean(o.archived);
+        if (currentFilter === 'archive') return isArch;
+        if (currentFilter === 'avito') return !isArch && src === 'Авито';
+        if (currentFilter === 'offline') return !isArch && src === 'Offline';
+        return true;
+      });
 
-    renderStatusFilterBar(tabOrders);
+      renderStatusFilterBar(tabOrders, false);
 
-    const list = tabOrders.filter(o => {
-      if (currentStatusFilter !== 'all' && o.status !== currentStatusFilter) return false;
-      if (q) {
-        const hay = (o.client + ' ' + o.order + ' ' + (o.contact || '') + ' ' + o.status + ' #' + o.num).toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
-      return true;
-    });
+      list = tabOrders.filter(o => {
+        if (currentStatusFilter !== 'all' && o.status !== currentStatusFilter) return false;
+        return true;
+      });
+    }
 
     if (currentSort === 'deadline') {
       list.sort((a, b) => {
@@ -2421,7 +2636,7 @@
         } else if (aHas !== bHas) {
           return aHas ? -1 : 1;
         }
-        return b.row - a.row;
+        return (b.id || b.row) - (a.id || a.row);
       });
     }
 
@@ -2432,8 +2647,8 @@
         offline: 'Offline заказов пока нет',
         archive: 'В архиве пока пусто'
       };
-      const emptyText = q
-        ? 'По запросу ничего не найдено'
+      const emptyText = isGlobalSearch
+        ? `По запросу «${esc(qRaw)}» ничего не найдено`
         : (currentStatusFilter !== 'all'
           ? `Заказов со статусом «${esc(currentStatusFilter)}» нет`
           : (emptyLabels[currentFilter] || 'Заказов нет'));
@@ -2441,12 +2656,20 @@
       return;
     }
 
-    box.innerHTML = list.map(o => {
+    const scopeNoteHtml = isGlobalSearch
+      ? `<div class="search-scope-note"><span>Поиск по всем вкладкам</span><span>Найдено: ${list.length}</span></div>`
+      : '';
+
+    box.innerHTML = scopeNoteHtml + list.map(o => {
       const st = STATUS_META[o.status] || STATUS_META['Принят'];
       const src = o.source === 'Offline' ? 'Offline' : 'Авито';
       const cancelled = isOrderCancelled(o.status);
-      const srcBadge = currentFilter === 'archive'
+      const showSrcBadge = isGlobalSearch || currentFilter === 'archive';
+      const srcBadge = showSrcBadge
         ? `<span class="badge src-tag">${icon(src === 'Offline' ? 'home' : 'bag', 'ico-sm')} ${src}</span>`
+        : '';
+      const archBadge = (isGlobalSearch && o.archived)
+        ? `<span class="badge dl-norm">${icon('archive', 'ico-sm')} Архив</span>`
         : '';
 
       const payWarningHtml = (!o.archived && isDeliveredUnpaid(o))
@@ -2454,17 +2677,17 @@
         : '';
 
       const contactBtn = o.contact
-        ? `<button type="button" class="mini-action-btn" onclick="openCardContact(event, ${o.row})">${o.contactType === 'Телефон' ? `${icon('phone', 'ico-sm')} ${esc(o.contact)}` : `${icon('chat', 'ico-sm')} Диалог Авито`}</button>`
+        ? `<button type="button" class="mini-action-btn" onclick="openCardContact(event, ${o.id})">${o.contactType === 'Телефон' ? `${icon('phone', 'ico-sm')} ${esc(o.contact)}` : `${icon('chat', 'ico-sm')} Диалог Авито`}</button>`
         : '';
       const archiveBtn = (!o.archived && canArchiveStatus(o.status))
-        ? `<button type="button" class="mini-action-btn right" onclick="quickArchive(event, ${o.row})">${icon('archive', 'ico-sm')} В архив</button>`
+        ? `<button type="button" class="mini-action-btn right" onclick="quickArchive(event, ${o.id})">${icon('archive', 'ico-sm')} В архив</button>`
         : '';
       const actionsRow = (contactBtn || archiveBtn)
         ? `<div class="card-actions">${contactBtn}${archiveBtn}</div>`
         : '';
 
       return `
-        <div class="card${cancelled ? ' is-cancelled' : ''}" onclick="openViewModal(${o.row})">
+        <div class="card${cancelled ? ' is-cancelled' : ''}" onclick="openViewModal(${o.id})">
           <div class="card-top">
             <div class="card-client"><span class="card-num">#${o.num}</span>${esc(o.client)}</div>
             <div class="card-price">${fmtMoney(o.price)}</div>
@@ -2472,6 +2695,7 @@
           <div class="card-order">${esc(o.order)}</div>
           <div class="badges">
             ${srcBadge}
+            ${archBadge}
             <span class="badge ${st.cls}"><span class="dot"></span>${esc(o.status)}</span>
             ${cancelled ? '' : getPayBadgeHtml(o)}
             ${getDeadlineBadge(o)}
@@ -2484,9 +2708,9 @@
   }
 
   /* Быстрое обновление заказа из карточки просмотра */
-  async function quickUpdateOrder(row, patch, toastMsg, keepViewOpen) {
+  async function quickUpdateOrder(orderId, patch, toastMsg, keepViewOpen) {
     if (isQuickUpdating) return;
-    const o = orders.find(item => item.row === row);
+    const o = findOrderById(orderId);
     if (!o) return;
 
     const nextStatus = patch.status !== undefined ? patch.status : o.status;
@@ -2496,10 +2720,12 @@
     }
 
     const payload = {
+      id: o.id,
       row: o.row,
       createdAt: o.createdAt,
       client: o.client,
       order: o.order,
+      note: o.note || '',
       price: o.price,
       status: nextStatus,
       payment: patch.payment !== undefined ? patch.payment : o.payment,
@@ -2517,12 +2743,13 @@
 
     try {
       await apiCall('update', payload);
+      showStatusBanner('');
       haptic('success');
       renderOrders();
       renderStats();
       renderProfile();
-      if (keepViewOpen && viewingOrder && viewingOrder.row === row) {
-        openViewModal(row, true);
+      if (keepViewOpen && viewingOrder && viewingOrder.id === orderId) {
+        openViewModal(orderId, true);
       } else if (!keepViewOpen) {
         closeViewModal();
       }
@@ -2531,6 +2758,7 @@
       haptic('error');
       if (e.authError && !tgInitData) {
         localStorage.removeItem(PIN_STORAGE_KEY);
+        clearOrdersCache();
         savedPin = '';
         closeViewModal();
         showPinScreen(e.message);
@@ -2538,8 +2766,8 @@
       }
       showToast(e.message);
       renderOrders();
-      if (viewingOrder && viewingOrder.row === row) {
-        openViewModal(row, true);
+      if (viewingOrder && viewingOrder.id === orderId) {
+        openViewModal(orderId, true);
       }
     } finally {
       isQuickUpdating = false;
@@ -2551,7 +2779,7 @@
     const nextSt = getNextStatus(viewingOrder);
     if (!nextSt) return;
     haptic();
-    quickUpdateOrder(viewingOrder.row, { status: nextSt }, `Статус: ${nextSt}`, true);
+    quickUpdateOrder(viewingOrder.id, { status: nextSt }, `Статус: ${nextSt}`, true);
   }
 
   function toggleViewStatusMenu(ev) {
@@ -2578,18 +2806,18 @@
     closeViewStatusMenu();
     if (!viewingOrder || viewingOrder.status === newStatus) return;
     haptic();
-    quickUpdateOrder(viewingOrder.row, { status: newStatus }, `Статус: ${newStatus}`, true);
+    quickUpdateOrder(viewingOrder.id, { status: newStatus }, `Статус: ${newStatus}`, true);
   }
 
   function viewMarkPaidFull() {
     if (!viewingOrder || viewingOrder.payment === 'Оплачен') return;
     haptic();
-    quickUpdateOrder(viewingOrder.row, { payment: 'Оплачен', prepaid: '' }, 'Оплата: Оплачен полностью', true);
+    quickUpdateOrder(viewingOrder.id, { payment: 'Оплачен', prepaid: '' }, 'Оплата: Оплачен полностью', true);
   }
 
   /* Карточка просмотра заказа */
-  function openViewModal(row, silent) {
-    const o = orders.find(item => item.row === row);
+  function openViewModal(orderId, silent) {
+    const o = findOrderById(orderId);
     if (!o) return;
     if (!silent) haptic();
     viewingOrder = o;
@@ -2662,6 +2890,13 @@
       </div>
     `;
 
+    const noteSectionHtml = o.note ? `
+      <div class="view-section">
+        <div class="view-label">Заметка</div>
+        <div class="view-order-text">${esc(o.note)}</div>
+      </div>
+    ` : '';
+
     const contactSectionHtml = o.contact ? `
       <div class="view-section">
         <div class="view-label">${o.contactType === 'Телефон' ? 'Телефон клиента' : 'Диалог на Авито'}</div>
@@ -2702,6 +2937,8 @@
         <div class="view-order-text">${esc(o.order)}</div>
       </div>
 
+      ${noteSectionHtml}
+
       <div class="view-section">
         <div class="view-row">
           <span class="view-row-key">Срок сдачи</span>
@@ -2733,9 +2970,9 @@
   }
 
   function editFromView() {
-    const row = viewingOrder ? viewingOrder.row : null;
+    const id = viewingOrder ? viewingOrder.id : null;
     closeViewModal();
-    if (row) setTimeout(() => openModal(row), 120);
+    if (id) setTimeout(() => openModal(id), 120);
   }
 
   function openViewContact() {
@@ -2762,7 +2999,7 @@
 
     const runArchive = () => {
       quickUpdateOrder(
-        o.row,
+        o.id,
         { archived: targetArchived },
         targetArchived ? 'Заказ перемещён в архив' : 'Заказ возвращён из архива',
         false
@@ -3013,14 +3250,16 @@
   }
 
   function renderProfile() {
-    const avatarSvg = isFemaleUser(currentUserName) ? FEMALE_AVATAR_SVG : MALE_AVATAR_SVG;
+    const initial = getAvatarInitial(currentUserName);
+    const avatarHtml = initial ? esc(initial) : icon('profile');
     const authLabel = tgInitData ? 'Вход через Telegram' : 'Вход по PIN-коду';
     const activeCnt = orders.filter(o => !o.archived && !isOrderCancelled(o.status)).length;
+    const syncLabel = cacheSavedAt ? fmtSavedTime(cacheSavedAt) : '—';
 
     document.getElementById('profileView').innerHTML = `
       <div class="card static profile-card">
         <div class="profile-banner"></div>
-        <div class="profile-avatar">${avatarSvg}</div>
+        <div class="profile-avatar">${avatarHtml}</div>
         <div class="profile-name">${esc(currentUserName)}</div>
         <p class="profile-sub">Вяжет Мама · ${authLabel}</p>
       </div>
@@ -3042,7 +3281,7 @@
         <div class="card-title">Сводка</div>
         <div class="stat-row"><span class="stat-row-left">Активных заказов в работе</span><span class="stat-row-val">${activeCnt}</span></div>
         <div class="stat-row"><span class="stat-row-left">Всего заказов в таблице</span><span class="stat-row-val">${orders.length}</span></div>
-        <div class="stat-row"><span class="stat-row-left">Обновление списка</span><span class="stat-row-val" style="color:var(--hint);font-weight:500;font-size:0.8125rem;">Свайп сверху вниз</span></div>
+        <div class="stat-row"><span class="stat-row-left">Последняя синхронизация</span><span class="stat-row-val" style="color:var(--hint);font-weight:500;font-size:0.8125rem;">${esc(syncLabel)}</span></div>
       </div>
 
       <div class="card static">
@@ -3484,13 +3723,14 @@
     updatePrepaidHint();
   }
 
-  function openModal(row) {
+  function openModal(orderId) {
     haptic();
     closeStatusMenu();
-    editingOrder = row ? orders.find(o => o.row === row) || null : null;
+    editingOrder = orderId ? findOrderById(orderId) : null;
     document.getElementById('modalTitle').textContent = editingOrder ? `Редактировать #${editingOrder.num}` : 'Новый заказ';
     document.getElementById('fClient').value = editingOrder ? editingOrder.client : '';
     document.getElementById('fOrder').value = editingOrder ? editingOrder.order : '';
+    document.getElementById('fNote').value = editingOrder ? (editingOrder.note || '') : '';
     document.getElementById('fPrice').value = editingOrder ? editingOrder.price : '';
     updateDeadlineDisplay(editingOrder ? editingOrder.deadlineIso : '');
     document.getElementById('fPrepaid').value = (editingOrder && Number(editingOrder.prepaid) > 0) ? editingOrder.prepaid : '';
@@ -3521,6 +3761,7 @@
   async function saveOrder() {
     const client = document.getElementById('fClient').value.trim();
     const order = document.getElementById('fOrder').value.trim();
+    const note = document.getElementById('fNote').value.trim();
     const price = document.getElementById('fPrice').value.trim();
     const deadlineIso = document.getElementById('fDeadline').value;
     const prepaid = formPay === 'Предоплата' ? document.getElementById('fPrepaid').value.trim() : '';
@@ -3540,6 +3781,7 @@
       const payload = {
         client,
         order,
+        note,
         price,
         status: formStatus,
         payment: formPay,
@@ -3551,6 +3793,7 @@
         archived: editingOrder ? (Boolean(editingOrder.archived) && canArchiveStatus(formStatus)) : false
       };
       if (editingOrder) {
+        payload.id = editingOrder.id;
         payload.row = editingOrder.row;
         payload.createdAt = editingOrder.createdAt;
         await apiCall('update', payload);
@@ -3559,6 +3802,7 @@
         await apiCall('create', payload);
         showToast('Заказ добавлен');
       }
+      showStatusBanner('');
       haptic('success');
       closeModal();
       renderOrders();
@@ -3568,6 +3812,7 @@
       haptic('error');
       if (e.authError && !tgInitData) {
         localStorage.removeItem(PIN_STORAGE_KEY);
+        clearOrdersCache();
         savedPin = '';
         closeModal();
         showPinScreen(e.message);
@@ -3593,6 +3838,7 @@
 
     const client = document.getElementById('fClient').value.trim();
     const order = document.getElementById('fOrder').value.trim();
+    const note = document.getElementById('fNote').value.trim();
     const price = document.getElementById('fPrice').value.trim();
     const deadlineIso = document.getElementById('fDeadline').value;
     const prepaid = formPay === 'Предоплата' ? document.getElementById('fPrepaid').value.trim() : '';
@@ -3611,10 +3857,12 @@
 
       try {
         await apiCall('update', {
+          id: editingOrder.id,
           row: editingOrder.row,
           createdAt: editingOrder.createdAt,
           client,
           order,
+          note,
           price,
           status: formStatus,
           payment: formPay,
@@ -3625,6 +3873,7 @@
           contact,
           archived: targetArchived
         });
+        showStatusBanner('');
         haptic('success');
         closeModal();
         renderOrders();
@@ -3635,6 +3884,7 @@
         haptic('error');
         if (e.authError && !tgInitData) {
           localStorage.removeItem(PIN_STORAGE_KEY);
+          clearOrdersCache();
           savedPin = '';
           closeModal();
           showPinScreen(e.message);
@@ -3656,9 +3906,9 @@
     runToggle();
   }
 
-  function quickArchive(ev, row) {
+  function quickArchive(ev, orderId) {
     ev.stopPropagation();
-    const o = orders.find(item => item.row === row);
+    const o = findOrderById(orderId);
     if (!o || o.archived || !canArchiveStatus(o.status)) return;
 
     const btn = ev.currentTarget;
@@ -3668,10 +3918,12 @@
 
       try {
         await apiCall('update', {
+          id: o.id,
           row: o.row,
           createdAt: o.createdAt,
           client: o.client,
           order: o.order,
+          note: o.note || '',
           price: o.price,
           status: o.status,
           payment: o.payment,
@@ -3682,6 +3934,7 @@
           contact: o.contact || '',
           archived: true
         });
+        showStatusBanner('');
         haptic('success');
         renderOrders();
         renderStats();
@@ -3708,7 +3961,12 @@
       btn.disabled = true;
       btn.textContent = 'Удаление...';
       try {
-        await apiCall('delete', { row: editingOrder.row, createdAt: editingOrder.createdAt });
+        await apiCall('delete', {
+          id: editingOrder.id,
+          row: editingOrder.row,
+          createdAt: editingOrder.createdAt
+        });
+        showStatusBanner('');
         haptic('success');
         closeModal();
         renderOrders();
@@ -3737,6 +3995,11 @@
 
   if (tgInitData || savedPin) {
     showAppShell();
+    if (loadOrdersCache()) {
+      renderOrders();
+      renderStats();
+      renderProfile();
+    }
     loadOrders(false);
   } else {
     showPinScreen('');
