@@ -95,10 +95,26 @@
 
 ## 8. Паспорт проекта (заполняется и поддерживается под конкретный репозиторий)
 
-- **Название проекта:** [указать]
-- **Назначение:** [краткое описание в 1-2 предложения]
-- **Фронтенд (`[GITHUB]`):** [стек, ключевые файлы, хостинг / GitHub Pages]
-- **Бэкенд (`[GAS]`):** [ключевые файлы, режим деплоя Web App / бот / триггеры]
-- **Листы Google Sheets:** [список листов и их назначение — не переименовывать без миграции]
-- **Ключевые `ScriptProperties`:** [имена ключей без их значений]
-- **Зафиксированные ограничения:** [что точно не нужно добавлять или менять в этом проекте]
+- **Название проекта:** Вяжет Мама — учёт заказов (`orders-app-` / `Mama`)
+- **Назначение:** Мобильное приложение (PWA, Android APK на базе Capacitor и Telegram Mini App) и Telegram-бот для учёта заказов на вязаные изделия (Авито и Offline), контроля оплат и предоплат, сроков сдачи, архива и финансовой статистики на базе Google Sheets.
+- **Фронтенд (`[GITHUB]`):**
+  - Стек: одностраничное приложение на чистом HTML + CSS + Vanilla JS (`index.html`, текущая версия `APP_VERSION = '2.9'`), без сборщиков и фреймворков; подключён Telegram WebApp SDK.
+  - Хостинг: GitHub Pages (`https://ckuznecov.github.io/orders-app-/`).
+  - Ключевые файлы: `index.html` (UI, стили, вкладки «Заказы», «Статистика», «Профиль», PIN/Telegram-вход, быстрые действия, кастомный календарь, настройка шрифта, pull-to-refresh), `manifest.json` и `sw.js` (PWA, кэш `vyazhet-mama-v3`, стратегия network-first), `icon.jpg`, `bg.png`, `.github/workflows/auto-unzip.yml` (автораспаковка ZIP-архивов из корня), `.github/workflows/build-apk.yml` (ручная сборка Android debug APK через Capacitor 6, `appId: ru.vyazhetmama.orders`).
+  - Контракт API (`POST` на `API_URL`, `Content-Type: text/plain;charset=utf-8`): тело `{ api: true, action, payload, initData | pin }`; поддерживаемые `action`: `list`, `create`, `update`, `delete`.
+  - Ключи хранилища браузера: `localStorage` (`orders_app_pin_v1`, `orders_app_user_v1`, `orders_app_sort_v1`, `orders_app_font_v1`) и `sessionStorage` (`upd_tried`).
+- **Бэкенд (`[GAS]`):**
+  - Ключевые файлы: `config.js` (настройки, константы статусов/оплат, Telegram API, парсеры дат/сумм, работа с `PropertiesService`), `bot.js` (`doPost`, маршрутизация API и webhook Telegram, дедупликация `upd_<update_id>` через `CacheService`, команды и inline-кнопки бота), `api.js` (`doGet`, `handleMiniAppApi`, проверка `initData` по HMAC-SHA256 и PIN-кодов, CRUD под `LockService`, функции напоминаний `setupDailyReminder` / `checkDeadlines`), `views.js` (карточки, клавиатуры, списки и отчёт по дедлайнам для Telegram-бота), `appsscript.json` (`V8`, `Europe/Moscow`).
+  - Режим деплоя: Web App (`executeAs: USER_DEPLOYING`, `access: ANYONE_ANONYMOUS`); один URL обслуживает одновременно Mini App/PWA API (`api: true`) и webhook Telegram-бота.
+  - Триггеры: ежедневный time-based триггер `checkDeadlines` в 09:00 (создаётся функцией `setupDailyReminder`).
+- **Листы Google Sheets:**
+  - `Заказы` — единственный рабочий лист (не переименовывать и не менять порядок колонок без плана миграции). Колонки `A:L`: `A` Дата (`dd.MM.yyyy HH:mm`), `B` Клиент, `C` Заказ, `D` Стоимость, `E` Статус (`Принят`, `Ждёт пряжу`, `В работе`, `Готов`, `Отправлен`, `Доставлен`, `Отменён`), `F` Оплата (`Не оплачен`, `Предоплата`, `Оплачен`), `G` Дедлайн (`dd.MM.yyyy`, текстовый формат `@`), `H` Источник (`Авито` / `Offline`), `I` Архив (`Да` / пусто), `J` Предоплата (сумма), `K` Тип контакта (`Авито` / `Телефон`), `L` Контакт (текстовый формат `@`).
+- **Ключевые `ScriptProperties`:**
+  - `STATE_<telegram_user_id>` — временное состояние диалога в Telegram-боте (ожидание ввода запроса поиска или новой даты дедлайна).
+  - Примечание: `BOT_TOKEN`, `SHEET_URL`, `ALLOWED_USERS` и `APP_PINS` в текущей версии хранятся константами в `gas/config.js` (значения в документацию не выносить; при переносе в `ScriptProperties` обновить этот список).
+- **Зафиксированные ограничения:**
+  - Не переименовывать лист `Заказы` и не менять порядок/смысл колонок `A:L` без согласованной миграции.
+  - Не ломать формат строки `const APP_VERSION = '...'` в `index.html` (на неё завязана проверка обновлений `checkAppUpdate`) и не менять ключи `localStorage` без мягкой миграции.
+  - Не добавлять сборщики фронтенда и тяжёлые фреймворки: клиент остаётся на чистом HTML/CSS/JS с деплоем через GitHub Pages и ZIP-архивы.
+  - Бизнес-правила: в архив можно переводить только заказы в статусах `Доставлен` или `Отменён`; отменённые заказы не участвуют в расчёте выручки и остатка долга.
+  - Android APK (`build-apk.yml`) является WebView-обёрткой над GitHub Pages — при обычных обновлениях фронтенда пересобирать APK не требуется.
